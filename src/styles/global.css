@@ -2416,9 +2416,6 @@
     .board-side .movelist {
       max-height: none;
     }
-    .game-stage {
-      max-width: 92%;
-    }
   }
 
   /* ---------------------------------------------------------
@@ -3019,7 +3016,7 @@
   }
   @media (max-width: 720px) {
     .page--game {
-      padding-top: 0.75rem;
+      padding-top: 0.5rem;
     }
     .page--game .crumbs {
       display: none;
@@ -3027,17 +3024,24 @@
     .game-hero {
       grid-template-columns: 1fr;
       gap: 0.1rem;
-      padding-bottom: 0.6rem;
-      margin-bottom: 0.8rem;
+      padding-bottom: 0.5rem;
+      margin-bottom: 0.6rem;
     }
     .game-hero__players {
       text-align: left;
+    }
+    .game-hero__players span {
+      display: inline;
+      margin-left: 0.35rem;
     }
     .game-hero__sub {
       display: none;
     }
     .game-after {
       margin-top: 1.4rem;
+    }
+    .game-stage {
+      max-width: 91%;
     }
   }
 
