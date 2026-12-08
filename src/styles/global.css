@@ -1883,6 +1883,40 @@
     color: var(--ink-muted);
   }
 
+  .section--art {
+    padding-block: clamp(1.5rem, 4vw, 3rem);
+  }
+  .wide-art {
+    margin: 0;
+  }
+  .wide-art img {
+    width: 100%;
+    aspect-ratio: 1376 / 768;
+    object-fit: cover;
+    padding: 0.55rem;
+    border: 1px solid var(--brass);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-lg);
+    filter: saturate(0.96) contrast(1.02);
+  }
+  .wide-art figcaption {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 0.6rem;
+    font-family: var(--font-sans);
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  @media (max-width: 640px) {
+    .wide-art figcaption {
+      flex-direction: column;
+      gap: 0.15rem;
+    }
+  }
+
   /* ---------------------------------------------------------
      Hemeroteca
      --------------------------------------------------------- */

@@ -144,6 +144,26 @@ const totalPartidas = partidas.length;
     </div>
   </section>
 
+  <section class="section section--art">
+    <div class="shell">
+      <figure class="wide-art">
+        <img
+          src={withBase('/art/chess-cafe-engraving-960.webp')}
+          srcset={`${withBase('/art/chess-cafe-engraving-960.webp')} 960w, ${withBase('/art/chess-cafe-engraving.webp')} 1376w`}
+          sizes="(max-width: 900px) 100vw, 1184px"
+          alt="Grabado decimonónico de un café de ajedrez: jugadores y espectadores alrededor de un tablero a la luz de las velas"
+          width="1376"
+          height="768"
+          loading="lazy"
+        />
+        <figcaption>
+          <span>Café de ajedrez, siglo XIX · grabado editorial</span>
+          <span>Generado con Antigravity para La Inmortal</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
   <section class="section">
     <div class="shell">
       <SectionHead

@@ -33,6 +33,10 @@ License 1.1:
 - **Piezas de ajedrez.** Conjunto estándar de Wikimedia Commons,
   CC BY-SA 3.0, distribuidas con cm-chessboard. Archivo:
   `public/chessboard/pieces/standard.svg`.
+- **Café de ajedrez, siglo XIX (2026).** Ilustración editorial generada con
+  Antigravity (Gemini) para La Inmortal. Original en
+  `art-source/chess-cafe-engraving.png`; versión publicada en
+  `public/art/chess-cafe-engraving.webp`. No reproduce una obra de terceros.
 - **Portadas generadas.** Composiciones tipográficas originales de La
   Inmortal; no reproducen encuadernaciones originales.
 

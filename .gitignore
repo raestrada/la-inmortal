@@ -8,3 +8,4 @@ dist/
 !.env.example
 public/covers/
 scripts/art-report.json
+_artgen/
