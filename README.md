@@ -149,7 +149,7 @@ Detalles y procedimiento de retirada en [`/licencias/`](https://raestrada.github
 
 - Digitalizaciones: [Internet Archive](https://archive.org/).
 - Pintura de portada: Thomas Eakins, *The Chess Players* (1876), Met, CC0.
-- Grabado de café (2026): generado con [Antigravity](https://antigravity.google/) (Gemini) para La Inmortal.
+- Grabados de café (2026): generados con [Antigravity](https://antigravity.google/) (Gemini) para La Inmortal.
 - Grabado: Jean-Henri Marlet, *Staunton–Saint-Amant* (c. 1843), dominio público.
 - Tablero: [cm-chessboard](https://github.com/shaack/cm-chessboard) y [chess.js](https://github.com/jhlywa/chess.js).
 - Tipografías: [Fontsource](https://fontsource.org/).

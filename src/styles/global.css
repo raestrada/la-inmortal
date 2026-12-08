@@ -1910,6 +1910,9 @@
     text-transform: uppercase;
     color: var(--ink-faint);
   }
+  .manifesto-art {
+    margin: 2rem 0 2.5rem;
+  }
   @media (max-width: 640px) {
     .wide-art figcaption {
       flex-direction: column;

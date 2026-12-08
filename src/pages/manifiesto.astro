@@ -17,6 +17,22 @@ import { withBase } from '@/lib/url';
       <p class="detail__subtitle">Un manifiesto en siete fragmentos</p>
     </header>
 
+    <figure class="wide-art manifesto-art">
+      <img
+        src={withBase('/art/chess-cafe-engraving-960.webp')}
+        srcset={`${withBase('/art/chess-cafe-engraving-960.webp')} 960w, ${withBase('/art/chess-cafe-engraving.webp')} 1376w`}
+        sizes="(max-width: 900px) 100vw, 736px"
+        alt="Grabado decimonónico de un café de ajedrez con jugadores y espectadores alrededor de un tablero, a la luz de las velas"
+        width="1376"
+        height="768"
+        loading="lazy"
+      />
+      <figcaption>
+        <span>Café de ajedrez, siglo XIX · grabado editorial</span>
+        <span>Generado con Antigravity para La Inmortal</span>
+      </figcaption>
+    </figure>
+
     <div class="prose mt-l">
       <p>
         Este sitio nació de una incomodidad. Cada vez que alguien descubre el ajedrez, se le
