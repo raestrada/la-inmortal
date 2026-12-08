@@ -31,7 +31,7 @@ const pgnUrl = `data:application/x-chess-pgn;charset=utf-8,${encodeURIComponent(
   description={`${d.descripcion} Partida de ${d.anio} en ${d.lugar}, con tablero interactivo y comentario.`}
   type="article"
 >
-  <div class="page shell">
+  <div class="page shell page--game">
     <Breadcrumbs
       items={[
         { label: 'Clásicos', href: withBase('/clasicos/') },
@@ -40,26 +40,39 @@ const pgnUrl = `data:application/x-chess-pgn;charset=utf-8,${encodeURIComponent(
     />
 
     <header class="game-hero">
-      <p class="detail__eyebrow">{d.anio} · {d.lugar} · {d.eco ?? ''}</p>
-      <h1 class="detail__title">{d.titulo}</h1>
-      {d.subtitulo && <p class="detail__subtitle">{d.subtitulo}</p>}
-      <p class="detail__byline">
-        {d.blanca} – {d.negra} <span>· {d.resultado} · {d.evento}</span>
+      <p class="game-hero__meta">{d.anio} · {d.lugar} · {d.evento}{d.eco ? ` · ${d.eco}` : ''}</p>
+      <h1 class="game-hero__title">{d.titulo}</h1>
+      <p class="game-hero__players">
+        {d.blanca} – {d.negra} <span>{d.resultado}</span>
       </p>
+      {d.subtitulo && <p class="game-hero__sub">{d.subtitulo}</p>}
     </header>
 
-    <div class="game-layout">
-      <div>
-        <ChessViewer pgn={d.pgn} titulo={d.titulo} id={`board-${partida.id}`} />
-        <div class="game-actions">
-          <a class="btn btn--ghost btn--small" href={pgnUrl} download={`${partida.id}.pgn`}>
-            Descargar PGN
-          </a>
-          <span class="game-actions__note">Usa las flechas del teclado para recorrer la partida.</span>
+    <div class="game-stage">
+      <ChessViewer
+        pgn={d.pgn}
+        titulo={d.titulo}
+        id={`board-${partida.id}`}
+      />
+    </div>
+
+    <div class="game-after">
+      <div class="game-after__main">
+        <div class="prose game-commentary">
+          <Content />
         </div>
+
+        {librosRelacionados.length > 0 && (
+          <div class="detail-section">
+            <h2 class="detail-section__title">Para seguir leyendo</h2>
+            <div class="book-grid">
+              {librosRelacionados.map((libro) => <BookCard libro={libro} />)}
+            </div>
+          </div>
+        )}
       </div>
 
-      <aside class="game-aside">
+      <aside class="game-after__side">
         <div class="game-moment">
           <p class="game-moment__label">Momento clave</p>
           <p class="game-moment__text">{d.momentoClave}</p>
@@ -89,20 +102,14 @@ const pgnUrl = `data:application/x-chess-pgn;charset=utf-8,${encodeURIComponent(
             </ul>
           </div>
         )}
+
+        <div class="game-actions">
+          <a class="btn btn--ghost btn--small" href={pgnUrl} download={`${partida.id}.pgn`}>
+            Descargar PGN
+          </a>
+          <span class="game-actions__note">Usa las flechas del teclado para recorrer la partida.</span>
+        </div>
       </aside>
     </div>
-
-    <div class="prose game-commentary">
-      <Content />
-    </div>
-
-    {librosRelacionados.length > 0 && (
-      <div class="detail-section">
-        <h2 class="detail-section__title">Para seguir leyendo</h2>
-        <div class="book-grid">
-          {librosRelacionados.map((libro) => <BookCard libro={libro} />)}
-        </div>
-      </div>
-    )}
   </div>
 </BaseLayout>

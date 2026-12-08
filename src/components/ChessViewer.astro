@@ -10,15 +10,24 @@ const { pgn, titulo, id = `tablero-${Math.random().toString(36).slice(2, 8)}` } 
 ---
 
 <div class="board-wrap" data-chess-viewer data-pgn={pgn}>
-  <div class="board" id={id} role="img" aria-label={`Tablero de la partida ${titulo}`}></div>
-  <div class="board-controls">
-    <button type="button" data-ply-jump="0" aria-label="Ir al inicio">«</button>
-    <button type="button" data-ply-prev aria-label="Jugada anterior">‹</button>
-    <button type="button" data-ply-next aria-label="Jugada siguiente">›</button>
-    <button type="button" data-ply-last aria-label="Ir al final">»</button>
-    <span class="board-controls__status" data-ply-status>Inicio</span>
+  <div class="board-layout">
+    <div class="board-col">
+      <div class="board" id={id} role="img" aria-label={`Tablero de la partida ${titulo}`}></div>
+    </div>
+
+    <div class="board-side">
+      <div class="board-controls">
+        <button type="button" data-ply-jump="0" aria-label="Ir al inicio">«</button>
+        <button type="button" data-ply-prev aria-label="Jugada anterior">‹</button>
+        <button type="button" data-ply-next aria-label="Jugada siguiente">›</button>
+        <button type="button" data-ply-last aria-label="Ir al final">»</button>
+        <span class="board-controls__status" data-ply-status>Inicio</span>
+      </div>
+
+      <div class="movelist" data-movelist aria-label="Lista de jugadas"></div>
+    </div>
   </div>
-  <div class="movelist" data-movelist aria-label="Lista de jugadas"></div>
+
   <noscript>
     <pre class="pgn-raw">{pgn}</pre>
   </noscript>
@@ -68,10 +77,15 @@ const { pgn, titulo, id = `tablero-${Math.random().toString(36).slice(2, 8)}` } 
       },
     });
 
+    const boardSvg = boardEl.querySelector('svg');
+    if (boardSvg) {
+      boardSvg.setAttribute('aria-hidden', 'true');
+      boardSvg.removeAttribute('role');
+    }
+
     let ply = 0;
     const buttons: HTMLButtonElement[] = [];
 
-    // Construye la lista de jugadas en filas de dos.
     for (let i = 0; i < moves.length; i += 2) {
       const row = document.createElement('div');
       row.className = 'movelist__row';
