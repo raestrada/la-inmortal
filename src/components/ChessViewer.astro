@@ -85,6 +85,7 @@ const { pgn, titulo, id = `tablero-${Math.random().toString(36).slice(2, 8)}` } 
 
     let ply = 0;
     const buttons: HTMLButtonElement[] = [];
+    const rows: HTMLDivElement[] = [];
 
     for (let i = 0; i < moves.length; i += 2) {
       const row = document.createElement('div');
@@ -113,8 +114,18 @@ const { pgn, titulo, id = `tablero-${Math.random().toString(36).slice(2, 8)}` } 
         buttons.push(button);
         row.appendChild(button);
       }
-      listEl.appendChild(row);
+      rows.push(row);
     }
+
+    const columns = [document.createElement('div'), document.createElement('div')];
+    for (const column of columns) {
+      column.className = 'movelist__col';
+      listEl.appendChild(column);
+    }
+    const split = Math.ceil(rows.length / 2);
+    rows.forEach((row, index) => {
+      columns[index < split ? 0 : 1].appendChild(row);
+    });
 
     function goTo(target: number) {
       ply = Math.max(0, Math.min(fens.length - 1, target));

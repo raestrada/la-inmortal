@@ -2335,6 +2335,9 @@
     grid-template-columns: 2.2rem 1fr 1fr;
     border-bottom: 1px solid var(--rule-faint);
   }
+  .movelist__col {
+    display: contents;
+  }
   .movelist__row:last-child {
     border-bottom: 0;
   }
@@ -2381,6 +2384,26 @@
     max-width: 58rem;
     margin-inline: auto;
   }
+  @media (max-height: 900px), (max-width: 900px) {
+    .board-side .movelist {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 0.55rem;
+      max-height: none;
+      align-content: start;
+    }
+    .movelist__col {
+      display: block;
+      min-width: 0;
+    }
+    .board-side .movelist__row {
+      grid-template-columns: 1.8rem 1fr 1fr;
+    }
+    .board-side .movelist__num,
+    .board-side .movelist__move {
+      padding-inline: 0.24rem;
+    }
+  }
   @media (max-width: 720px) {
     .board-layout {
       grid-template-columns: 1fr;
@@ -2391,7 +2414,10 @@
       gap: 0.4rem;
     }
     .board-side .movelist {
-      max-height: 26vh;
+      max-height: none;
+    }
+    .game-stage {
+      max-width: 92%;
     }
   }
 
