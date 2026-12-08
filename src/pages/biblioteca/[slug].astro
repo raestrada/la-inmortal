@@ -1,0 +1,162 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Cover from '@/components/Cover.astro';
+import Badge from '@/components/Badge.astro';
+import BookCard from '@/components/BookCard.astro';
+import GameRow from '@/components/GameRow.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import {
+  autoria,
+  getLibros,
+  getMaestros,
+  getPartidas,
+  urlMaestro,
+  type Libro,
+} from '@/lib/content';
+import { escuelaLabel, estiloLabel, idiomaLabel, nivelLabel, tipoLabel } from '@/lib/taxonomy';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const libros = await getLibros();
+  return libros.map((libro) => ({ params: { slug: libro.id }, props: { libro } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  libro: Libro;
+}
+const { libro } = Astro.props;
+const d = libro.data;
+const { Content } = await render(libro);
+
+const [libros, maestros, partidas] = await Promise.all([getLibros(), getMaestros(), getPartidas()]);
+const relacionados = libros
+  .filter((otro) => otro.id !== libro.id && (otro.data.escuela === d.escuela || otro.data.maestros.some((m) => d.maestros.includes(m))))
+  .slice(0, 4);
+const maestrosRelacionados = maestros.filter((maestro) => d.maestros.includes(maestro.id));
+const partidasRelacionadas = partidas.filter((partida) => partida.data.libros.includes(libro.id));
+const anioTexto = d.anio < 0 ? `${Math.abs(d.anio)} a. C.` : String(d.anio);
+---
+
+<BaseLayout
+  title={`${d.titulo} — ${autoria(d.autor)}`}
+  description={`${d.titulo} (${anioTexto}). ${d.subtitulo ?? ''} Ficha, guía de lectura y enlaces a la obra en ${d.fuente.nombre}.`}
+  type="book"
+>
+  <div class="page shell">
+    <Breadcrumbs
+      items={[
+        { label: 'Biblioteca', href: withBase('/biblioteca/') },
+        { label: d.titulo },
+      ]}
+    />
+
+    <div class="detail">
+      <aside class="detail__side">
+        <div class="detail__cover">
+          <Cover titulo={d.titulo} autor={d.autor} anio={d.anio} escuela={d.escuela} eager />
+        </div>
+        <div class="detail__aside">
+          <Badge licencia={d.licencia} />
+          <p class="detail__note">{d.licencia === 'solo-referencia' ? 'Ficha de referencia. No alojamos esta edición.' : 'Obra libre. Se lee y descarga desde su fuente.'}</p>
+          <a class="side-index__link" href={withBase(`/biblioteca/?escuela=${d.escuela}`)}>
+            Más de la escuela {escuelaLabel(d.escuela)}
+          </a>
+        </div>
+      </aside>
+
+      <div class="detail__main">
+        <p class="detail__eyebrow">{tipoLabel(d.tipo)} · {escuelaLabel(d.escuela)}</p>
+        <h1 class="detail__title">{d.titulo}</h1>
+        {d.subtitulo && <p class="detail__subtitle">{d.subtitulo}</p>}
+        <p class="detail__byline">
+          {autoria(d.autor)} <span>· {anioTexto} · {idiomaLabel(d.idioma)}</span>
+        </p>
+
+        <div class="detail__actions">
+          {d.enlaces?.leer && (
+            <a class="btn" href={d.enlaces.leer} target="_blank" rel="noopener">
+              Leer en {d.fuente.nombre} <span class="btn__arrow" aria-hidden="true">↗</span>
+            </a>
+          )}
+          {d.enlaces?.pdf && d.licencia === 'dominio-publico' && (
+            <a class="btn btn--ghost" href={d.enlaces.pdf} target="_blank" rel="noopener">
+              Descargar PDF
+            </a>
+          )}
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {d.citas.length > 0 && (
+          <div class="book-quotes">
+            {d.citas.map((cita) => (
+              <blockquote class="book-quote">
+                <p>{cita.texto}</p>
+                {cita.ref && <cite>{cita.ref}</cite>}
+              </blockquote>
+            ))}
+          </div>
+        )}
+
+        <div class="detail-section">
+          <h2 class="detail-section__title">Ficha</h2>
+          <table class="meta-table">
+            <tbody>
+              <tr><th>Autor</th><td>{autoria(d.autor)}</td></tr>
+              <tr><th>Año</th><td>{anioTexto}</td></tr>
+              <tr><th>Idioma</th><td>{idiomaLabel(d.idioma)}{d.idiomaOriginal !== idiomaLabel(d.idioma) ? ` · original en ${d.idiomaOriginal}` : ''}</td></tr>
+              {d.edicion && <tr><th>Edición</th><td>{d.edicion}</td></tr>}
+              {d.editorial && <tr><th>Editorial</th><td>{d.editorial}</td></tr>}
+              <tr><th>Escuela</th><td><a href={withBase(`/biblioteca/?escuela=${d.escuela}`)}>{escuelaLabel(d.escuela)}</a></td></tr>
+              <tr><th>Estilos</th><td>{d.estilos.map((estilo) => estiloLabel(estilo)).join(' · ') || '—'}</td></tr>
+              <tr><th>Tipo</th><td>{tipoLabel(d.tipo)}</td></tr>
+              <tr><th>Nivel</th><td>{nivelLabel(d.nivel)}</td></tr>
+              <tr><th>Licencia</th><td>{d.licencia === 'dominio-publico' ? 'Dominio público' : d.licencia === 'licencia-abierta' ? 'Licencia abierta' : 'Solo referencia'}</td></tr>
+              <tr>
+                <th>Fuente</th>
+                <td>
+                  <a href={d.fuente.url} target="_blank" rel="noopener">{d.fuente.nombre}</a>
+                  {d.fuente.id ? ` · ${d.fuente.id}` : ''}
+                </td>
+              </tr>
+              {d.verificado && <tr><th>Verificado</th><td>{d.verificado}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+
+        {maestrosRelacionados.length > 0 && (
+          <div class="detail-section">
+            <h2 class="detail-section__title">Maestros</h2>
+            <ul class="inline-list">
+              {maestrosRelacionados.map((maestro) => (
+                <li><a href={urlMaestro(maestro)}>{maestro.data.nombre}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {partidasRelacionadas.length > 0 && (
+          <div class="detail-section">
+            <h2 class="detail-section__title">Partidas</h2>
+            <div class="game-list">
+              {partidasRelacionadas.map((partida) => <GameRow partida={partida} />)}
+            </div>
+          </div>
+        )}
+
+        {relacionados.length > 0 && (
+          <div class="detail-section">
+            <h2 class="detail-section__title">Obras relacionadas</h2>
+            <div class="book-grid">
+              {relacionados.map((otro) => <BookCard libro={otro} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

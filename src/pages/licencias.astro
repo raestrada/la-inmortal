@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { withBase } from '@/lib/url';
+---
+
+<BaseLayout
+  title="Licencias y derechos"
+  description="Qué se puede leer y descargar en La Inmortal, qué significa cada sello y cómo gestionamos los derechos de autor."
+>
+  <article class="page shell shell--narrow">
+    <Breadcrumbs items={[{ label: 'Licencias y derechos' }]} />
+
+    <header class="essay-hero">
+      <p class="detail__eyebrow">Legal · transparencia</p>
+      <h1 class="detail__title">Licencias y derechos</h1>
+      <p class="detail__subtitle">Qué es libre, qué es referencia y qué no alojamos</p>
+    </header>
+
+    <div class="prose mt-l">
+      <p>
+        La Inmortal es un proyecto editorial sin ánimo de lucro. No aloja obras protegidas por
+        derechos de autor. Cada ficha indica su situación legal mediante uno de tres sellos.
+      </p>
+
+      <h2>Los tres sellos</h2>
+      <ul>
+        <li>
+          <strong>Dominio público.</strong> La obra puede leerse y descargarse libremente desde su
+          fuente. Incluimos el enlace al archivo original y, cuando existe, el PDF o el texto
+          completo. La determinación se basa en la fecha de publicación y en la información de la
+          fuente; en caso de duda, no usamos este sello.
+        </li>
+        <li>
+          <strong>Licencia abierta.</strong> La obra se distribuye con una licencia que permite su
+          lectura y difusión. Se indica la licencia siempre que la fuente la declara.
+        </li>
+        <li>
+          <strong>Solo referencia.</strong> No alojamos la obra ni ofrecemos descarga directa.
+          La ficha es una referencia bibliográfica y enlaza a la fuente legítima (biblioteca,
+          editorial o catálogo).
+        </li>
+      </ul>
+
+      <h2>Obras y digitalizaciones</h2>
+      <p>
+        Los derechos de una obra y los de una digitalización pueden ser distintos. Trabajamos con
+        digitalizaciones de Internet Archive y Wikimedia Commons que declaran dominio público o
+        licencias abiertas. No reclamamos derechos sobre ellas. Si una fuente cambia de estado,
+        actualizamos o retiramos la ficha.
+      </p>
+      <p>
+        Las portadas de este sitio son generadas tipográficamente por La Inmortal; no reproducen
+        las encuadernaciones originales. La pintura de portada es de dominio público (CC0).
+      </p>
+
+      <h2>Contenido editorial</h2>
+      <p>
+        Los textos originales de La Inmortal —ensayos, guías de lectura, retratos, notas de
+        números, manifiesto— se publican bajo
+        <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.es" target="_blank" rel="noopener">
+          Creative Commons Atribución-CompartirIgual 4.0
+        </a>. Puedes copiarlos, adaptarlos y redistribuirlos citando la fuente.
+      </p>
+      <p>
+        El código del sitio está bajo licencia MIT. Las tipografías se distribuyen con SIL Open
+        Font License. El tablero utiliza cm-chessboard y chess.js, ambos MIT.
+      </p>
+
+      <h2>Atribuciones</h2>
+      <ul>
+        <li>
+          <em>The Chess Players</em> (1876), Thomas Eakins. Metropolitan Museum of Art, CC0.
+        </li>
+        <li>
+          <em>Le célèbre match d'échecs entre Staunton et Saint-Amant</em> (c. 1843), Jean-Henri
+          Marlet. Dominio público.
+        </li>
+        <li>Digitalizaciones: Internet Archive, con el identificador de cada ítem en su ficha.</li>
+        <li>Piezas de ajedrez: Wikimedia Commons, CC BY-SA 3.0, incluidas en cm-chessboard.</li>
+        <li>Tipografías: Fraunces, Source Serif 4, Manrope y JetBrains Mono (SIL OFL).</li>
+      </ul>
+
+      <h2>Retirada de contenido</h2>
+      <p>
+        Si eres titular de derechos y consideras que una ficha enlaza o reproduce material de
+        forma indebida, escríbenos a través del
+        <a href="https://github.com/raestrada/la-inmortal/issues" target="_blank" rel="noopener">
+          repositorio
+        </a>
+        indicando la obra, la ficha y la base de tu reclamación. Retiraremos o corregiremos el
+        contenido con la mayor brevedad posible.
+      </p>
+      <p>
+        Nada de lo aquí escrito constituye asesoramiento legal. Las leyes de dominio público
+        varían por país; si tienes dudas sobre una obra concreta, consulta a un especialista.
+      </p>
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <p class="biblioteca-note">
+      Para entender cómo seleccionamos y verificamos el material, lee
+      <a href={withBase('/fuentes/')}>Fuentes y método</a>.
+    </p>
+  </article>
+</BaseLayout>

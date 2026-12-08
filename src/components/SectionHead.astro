@@ -1,0 +1,35 @@
+---
+interface Props {
+  num?: string;
+  eyebrow?: string;
+  title: string;
+  lede?: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const { num, eyebrow, title, lede, href, linkLabel = 'Ver todo' } = Astro.props;
+---
+
+<header class="section-head">
+  <div class="section-head__main">
+    {
+      (num || eyebrow) && (
+        <p class="eyebrow">
+          {num && <span class="eyebrow__num">{num}</span>}
+          {eyebrow}
+        </p>
+      )
+    }
+    <h2>{title}</h2>
+    {lede && <p>{lede}</p>}
+  </div>
+  {
+    href && (
+      <a class="section-link" href={href}>
+        {linkLabel}
+        <span aria-hidden="true">→</span>
+      </a>
+    )
+  }
+</header>

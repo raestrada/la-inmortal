@@ -1,0 +1,19 @@
+---
+import { fechaLarga, urlEnsayo, type Ensayo } from '@/lib/content';
+
+interface Props {
+  ensayo: Ensayo;
+}
+const { ensayo } = Astro.props;
+const d = ensayo.data;
+---
+
+<article class="essay-card" data-item data-tema={d.tema} data-titulo={d.titulo}>
+  <p class="essay-card__meta">{fechaLarga(d.fecha)} · {d.tema}</p>
+  <h3 class="essay-card__title"><a href={urlEnsayo(ensayo)}>{d.titulo}</a></h3>
+  <p class="essay-card__desc">{d.descripcion}</p>
+  <p class="essay-card__more">
+    <a href={urlEnsayo(ensayo)}>Leer el ensayo <span aria-hidden="true">→</span></a>
+    {d.lectura && <span> · {d.lectura} min</span>}
+  </p>
+</article>

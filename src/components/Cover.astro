@@ -1,0 +1,90 @@
+---
+import { withBase } from '@/lib/url';
+import { escuelaAccent } from '@/lib/taxonomy';
+
+interface Props {
+  titulo: string;
+  autor?: string | string[];
+  anio?: number | string;
+  portada?: string;
+  escuela?: string;
+  tipo?: 'libro' | 'numero';
+  wide?: boolean;
+  eager?: boolean;
+  accent?: string;
+  clase?: string;
+}
+
+const {
+  titulo,
+  autor,
+  anio,
+  portada,
+  escuela,
+  tipo = 'libro',
+  wide = false,
+  eager = false,
+  accent,
+  clase = '',
+} = Astro.props;
+
+const autores = Array.isArray(autor) ? autor : autor ? [autor] : [];
+const autorTexto = autores.join(' · ');
+const color = accent ?? escuelaAccent(escuela);
+const src = portada
+  ? /^https?:\/\//.test(portada)
+    ? portada
+    : withBase(portada)
+  : undefined;
+const glyph = tipo === 'numero' ? '♜' : '♞';
+---
+
+<div
+  class:list={['cover', wide && 'cover--wide', clase]}
+  style={`--accent:${color}`}
+>
+  {
+    src ? (
+      <img
+        src={src}
+        alt={`Portada de ${titulo}`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        width={tipo === 'numero' ? 450 : 400}
+        height={600}
+      />
+    ) : (
+      <div class="cover-gen">
+        <div class="cover-gen__top">
+          <span>La Inmortal</span>
+          <span class="cover-gen__glyph" aria-hidden="true">{glyph}</span>
+        </div>
+        {
+          tipo === 'numero' ? (
+            <>
+              <div class="cover-gen__issue">
+                <span class="cover-gen__issue-year">{anio ?? 's. f.'}</span>
+                {autorTexto && <span class="cover-gen__issue-num">{autorTexto}</span>}
+              </div>
+              <div class="cover-gen__issue-foot">
+                <span class="cover-gen__issue-title">{titulo}</span>
+                <span class="cover-gen__seal" aria-hidden="true">{glyph}</span>
+              </div>
+            </>
+          ) : (
+            <>
+              <div class="cover-gen__title">{titulo}</div>
+              <div>
+                {autorTexto && <div class="cover-gen__author">{autorTexto}</div>}
+                <div class="cover-gen__bottom">
+                  <span class="cover-gen__year">{anio ?? 's. f.'}</span>
+                  <span class="cover-gen__seal" aria-hidden="true">{glyph}</span>
+                </div>
+              </div>
+            </>
+          )
+        }
+      </div>
+    )
+  }
+</div>

@@ -1,0 +1,41 @@
+---
+import Cover from './Cover.astro';
+import { urlNumero, type Numero, type Revista } from '@/lib/content';
+import { idiomaLabel } from '@/lib/taxonomy';
+
+interface Props {
+  numero: Numero;
+  revista?: Revista;
+  eager?: boolean;
+}
+const { numero, revista, eager = false } = Astro.props;
+const d = numero.data;
+const titulo = revista?.data.titulo ?? d.coleccion;
+---
+
+<article
+  class="issue-card"
+  data-item
+  data-coleccion={d.coleccion}
+  data-anio={d.anio}
+  data-idioma={d.idioma}
+  data-titulo={`${titulo} ${d.anio}`}
+>
+  <a href={urlNumero(numero)} aria-label={`Ver ${titulo}, ${d.anio}`}>
+    <Cover
+      titulo={titulo}
+      autor={d.numero ?? String(d.anio)}
+      anio={d.anio}
+      tipo="numero"
+      wide
+      eager={eager}
+      accent={revista ? '#6b1f2a' : undefined}
+    />
+  </a>
+  <div>
+    <h3 class="issue-card__title"><a href={urlNumero(numero)}>{titulo}</a></h3>
+    <p class="issue-card__meta">
+      {d.anio}{d.numero ? ` · ${d.numero}` : ''} · {idiomaLabel(d.idioma)}
+    </p>
+  </div>
+</article>

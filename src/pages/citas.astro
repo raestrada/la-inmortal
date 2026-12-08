@@ -1,0 +1,47 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import { citas } from '@/data/citas';
+
+const documentadas = citas.filter((cita) => cita.tipo !== 'editorial');
+const editoriales = citas.filter((cita) => cita.tipo === 'editorial');
+---
+
+<BaseLayout
+  title="Gabinete de citas"
+  description="Frases sobre el ajedrez con su fuente: Philidor, Steinitz, Lasker, Tartakower y el cuaderno editorial de La Inmortal."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Citas' }]} />
+    <SectionHead
+      eyebrow="Gabinete"
+      title="Frases que valen una partida"
+      lede="Todas con su fuente. Las atribuidas se señalan como tales; los aforismos editoriales llevan la firma de La Inmortal."
+    />
+
+    <h2 class="citas-title">Con fuente</h2>
+    <div class="citas-grid">
+      {documentadas.map((cita) => (
+        <blockquote class="quote">
+          <p class="quote__text">{cita.texto}</p>
+          <footer class="quote__source">
+            {cita.autor}{cita.ref ? ` · ${cita.ref}` : ''}
+          </footer>
+        </blockquote>
+      ))}
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <h2 class="citas-title">Cuaderno editorial</h2>
+    <div class="citas-grid">
+      {editoriales.map((cita) => (
+        <blockquote class="quote">
+          <p class="quote__text">{cita.texto}</p>
+          <footer class="quote__source">{cita.autor} · {cita.ref}</footer>
+        </blockquote>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

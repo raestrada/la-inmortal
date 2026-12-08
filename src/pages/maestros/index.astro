@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import MasterCard from '@/components/MasterCard.astro';
+import { getMaestros } from '@/lib/content';
+
+const maestros = await getMaestros();
+---
+
+<BaseLayout
+  title="Maestros"
+  description="Retratos de los jugadores que construyeron el ajedrez como arte: de Greco y Philidor a Morphy, Capablanca, Tal y Gukesh."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Maestros' }]} />
+    <SectionHead
+      eyebrow="Archivo · retratos"
+      title="Los que jugaron antes de que todo tuviera respuesta"
+      lede="Una galería de estilos, obsesiones y silencios. Cada maestro es una manera de mirar el tablero."
+    />
+
+    <div class="master-grid">
+      {maestros.map((maestro) => <MasterCard maestro={maestro} />)}
+    </div>
+  </div>
+</BaseLayout>

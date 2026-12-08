@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import { getEscuelas, getLibros, getMaestros, urlEscuela } from '@/lib/content';
+import { escuelaAccent } from '@/lib/taxonomy';
+
+const [escuelasData, libros, maestros] = await Promise.all([getEscuelas(), getLibros(), getMaestros()]);
+---
+
+<BaseLayout
+  title="Escuelas"
+  description="Siete maneras de entender el ajedrez: preclásica, romántica, clásica, hipermoderna, universal, soviética y contemporánea."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Escuelas' }]} />
+    <SectionHead
+      eyebrow="Archivo · escuelas"
+      title="Siete maneras de entender el juego"
+      lede="No hay una sola tradición. Hay conversaciones que se cruzan, se contradicen y siguen vivas."
+    />
+
+    <div class="school-grid">
+      {escuelasData.map((escuela) => {
+        const cantidadLibros = libros.filter((libro) => libro.data.escuela === escuela.id).length;
+        const cantidadMaestros = maestros.filter((maestro) => maestro.data.escuela === escuela.id).length;
+        return (
+          <a class="school-card" href={urlEscuela(escuela)} style={`--accent:${escuela.data.color ?? escuelaAccent(escuela.id)}`}>
+            <span class="school-card__period">{escuela.data.periodo}</span>
+            <h2 class="school-card__name">{escuela.data.nombre}</h2>
+            <p class="school-card__epi">{escuela.data.epigrafe}</p>
+            <p class="school-card__desc">{escuela.data.descripcion}</p>
+            <span class="school-card__meta">{cantidadLibros} libros · {cantidadMaestros} maestros</span>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</BaseLayout>

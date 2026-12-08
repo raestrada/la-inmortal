@@ -1,0 +1,131 @@
+---
+import 'cm-chessboard/assets/chessboard.css';
+
+interface Props {
+  pgn: string;
+  titulo: string;
+  id?: string;
+}
+const { pgn, titulo, id = `tablero-${Math.random().toString(36).slice(2, 8)}` } = Astro.props;
+---
+
+<div class="board-wrap" data-chess-viewer data-pgn={pgn}>
+  <div class="board" id={id} role="img" aria-label={`Tablero de la partida ${titulo}`}></div>
+  <div class="board-controls">
+    <button type="button" data-ply-jump="0" aria-label="Ir al inicio">«</button>
+    <button type="button" data-ply-prev aria-label="Jugada anterior">‹</button>
+    <button type="button" data-ply-next aria-label="Jugada siguiente">›</button>
+    <button type="button" data-ply-last aria-label="Ir al final">»</button>
+    <span class="board-controls__status" data-ply-status>Inicio</span>
+  </div>
+  <div class="movelist" data-movelist aria-label="Lista de jugadas"></div>
+  <noscript>
+    <pre class="pgn-raw">{pgn}</pre>
+  </noscript>
+</div>
+
+<script>
+  import { Chessboard } from 'cm-chessboard';
+  import { Chess } from 'chess.js';
+
+  const root = document.documentElement;
+  const base = root.dataset.base ?? '';
+  const assetsUrl = `${base}/chessboard/`;
+
+  document.querySelectorAll<HTMLElement>('[data-chess-viewer]').forEach((viewer) => {
+    const pgn = viewer.dataset.pgn;
+    const boardEl = viewer.querySelector<HTMLElement>('.board');
+    const listEl = viewer.querySelector<HTMLElement>('[data-movelist]');
+    const statusEl = viewer.querySelector<HTMLElement>('[data-ply-status]');
+    if (!pgn || !boardEl || !listEl || !statusEl) return;
+
+    const game = new Chess();
+    try {
+      game.loadPgn(pgn);
+    } catch {
+      listEl.textContent = 'No se pudo cargar la partida.';
+      return;
+    }
+
+    const moves = game.history();
+    const replay = new Chess();
+    const fens: string[] = [replay.fen()];
+    for (const san of moves) {
+      replay.move(san);
+      fens.push(replay.fen());
+    }
+
+    const board = new Chessboard(boardEl, {
+      position: fens[0],
+      assetsUrl,
+      responsive: true,
+      style: {
+        cssClass: 'default',
+        showCoordinates: true,
+        borderType: 'thin',
+        pieces: { file: 'pieces/standard.svg' },
+        animationDuration: 180,
+      },
+    });
+
+    let ply = 0;
+    const buttons: HTMLButtonElement[] = [];
+
+    // Construye la lista de jugadas en filas de dos.
+    for (let i = 0; i < moves.length; i += 2) {
+      const row = document.createElement('div');
+      row.className = 'movelist__row';
+
+      const num = document.createElement('span');
+      num.className = 'movelist__num';
+      num.textContent = `${i / 2 + 1}.`;
+      row.appendChild(num);
+
+      for (let j = 0; j < 2; j++) {
+        const san = moves[i + j];
+        if (!san) {
+          const empty = document.createElement('span');
+          empty.className = 'movelist__move';
+          row.appendChild(empty);
+          continue;
+        }
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'movelist__move';
+        button.textContent = san;
+        button.dataset.ply = String(i + j + 1);
+        button.setAttribute('aria-label', `Ir a la jugada ${i + j + 1}: ${san}`);
+        button.addEventListener('click', () => goTo(i + j + 1));
+        buttons.push(button);
+        row.appendChild(button);
+      }
+      listEl.appendChild(row);
+    }
+
+    function goTo(target: number) {
+      ply = Math.max(0, Math.min(fens.length - 1, target));
+      void board.setPosition(fens[ply], true);
+      statusEl!.textContent = ply === 0 ? 'Inicio' : `${ply} / ${moves.length}`;
+      buttons.forEach((b, index) => b.classList.toggle('is-active', index + 1 === ply));
+      const active = buttons[ply - 1];
+      active?.scrollIntoView({ block: 'nearest' });
+    }
+
+    viewer.querySelector('[data-ply-jump="0"]')?.addEventListener('click', () => goTo(0));
+    viewer.querySelector('[data-ply-prev]')?.addEventListener('click', () => goTo(ply - 1));
+    viewer.querySelector('[data-ply-next]')?.addEventListener('click', () => goTo(ply + 1));
+    viewer.querySelector('[data-ply-last]')?.addEventListener('click', () => goTo(fens.length - 1));
+
+    viewer.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(ply - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(ply + 1);
+      }
+    });
+
+    goTo(0);
+  });
+</script>

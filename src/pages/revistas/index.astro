@@ -1,0 +1,83 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Cover from '@/components/Cover.astro';
+import IssueCard from '@/components/IssueCard.astro';
+import { getNumeros, getRevistas, urlRevista } from '@/lib/content';
+import { idiomaLabel } from '@/lib/taxonomy';
+
+const [revistas, numeros] = await Promise.all([getRevistas(), getNumeros()]);
+const byCollection = new Map<string, typeof numeros>();
+for (const numero of numeros) {
+  const list = byCollection.get(numero.data.coleccion) ?? [];
+  list.push(numero);
+  byCollection.set(numero.data.coleccion, list);
+}
+const latest = (coleccion: string) =>
+  [...(byCollection.get(coleccion) ?? [])].sort((a, b) => b.data.anio - a.data.anio)[0];
+const total = numeros.length;
+---
+
+<BaseLayout
+  title="Hemeroteca"
+  description="Revistas de ajedrez del siglo XIX y principios del XX: Le Palamède, La Stratégie, Deutsche Schachzeitung y más, con notas de lectura y enlaces a su fuente."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Hemeroteca' }]} />
+    <SectionHead
+      eyebrow="Archivo · revistas"
+      title="La hemeroteca, ese placer antiguo"
+      lede="Las revistas donde el ajedrez se pensó en voz alta. Colecciones completas o casi, con notas de lectura y sus gemas escondidas."
+    />
+
+    <div class="magazine-grid">
+      {revistas.map((revista) => {
+        const numero = latest(revista.id);
+        const cantidad = byCollection.get(revista.id)?.length ?? 0;
+        return (
+          <article class="magazine-card">
+            <a class="magazine-card__cover" href={urlRevista(revista)} aria-label={`Ver ${revista.data.titulo}`}>
+              <Cover
+                titulo={revista.data.titulo}
+                autor={revista.data.pais}
+                anio={revista.data.desde}
+                tipo="numero"
+                wide
+              />
+            </a>
+            <div class="magazine-card__body">
+              <p class="magazine-card__meta">
+                {revista.data.pais} · {revista.data.desde}{revista.data.hasta ? `–${revista.data.hasta}` : '–hoy'} · {idiomaLabel(revista.data.idioma)}
+              </p>
+              <h2 class="magazine-card__title"><a href={urlRevista(revista)}>{revista.data.titulo}</a></h2>
+              <p class="magazine-card__desc">{revista.data.descripcion}</p>
+              <p class="magazine-card__foot">
+                {cantidad} {cantidad === 1 ? 'número' : 'números'}
+                {numero ? ` · último: ${numero.data.anio}` : ''}
+              </p>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <SectionHead
+      eyebrow={`${total} números`}
+      title="Todos los números"
+      lede="Un estante cronológico para hojear sin rumbo."
+    />
+    <div class="issue-grid">
+      {[...numeros]
+        .sort((a, b) => a.data.anio - b.data.anio)
+        .map((numero) => (
+          <IssueCard
+            numero={numero}
+            revista={revistas.find((revista) => revista.id === numero.data.coleccion)}
+          />
+        ))}
+    </div>
+  </div>
+</BaseLayout>

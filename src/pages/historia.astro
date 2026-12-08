@@ -1,0 +1,150 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import { withBase } from '@/lib/url';
+
+const eras = [
+  {
+    years: 'c. 1475',
+    title: 'El ajedrez llega a Europa',
+    text: 'Las reglas se transforman: la dama y el alfil ganan poder, el juego se acelera. Nace el ajedrez moderno y, con él, una literatura de tratados y leyendas.',
+    links: [{ label: 'Estudios de chess', href: '/biblioteca/studies-of-chess/' }],
+  },
+  {
+    years: '1749',
+    title: 'Philidor y el alma de los peones',
+    text: 'El músico francés publica el primer gran tratado estratégico. El ajedrez deja de ser una colección de trucos y empieza a pensarse como estructura.',
+    links: [{ label: 'Philidor', href: '/maestros/philidor/' }, { label: 'Analysis of the Game of Chess', href: '/biblioteca/philidor/' }],
+  },
+  {
+    years: '1836',
+    title: 'Nace Le Palamède',
+    text: 'París inventa la revista de ajedrez. La Bourdonnais y Méry convierten el juego en una conversación mensual, con partidas, problemas y vida de café.',
+    links: [{ label: 'Le Palamède', href: '/revistas/le-palamede/' }],
+  },
+  {
+    years: '1851',
+    title: 'La Inmortal',
+    text: 'Anderssen y Kieseritzky juegan en Londres la partida que se convertirá en el emblema del romanticismo. El sacrificio ya no es un accidente: es una poética.',
+    links: [{ label: 'La Inmortal', href: '/clasicos/la-inmortal/' }],
+  },
+  {
+    years: '1858',
+    title: 'Morphy conquista Europa',
+    text: 'El joven de Nueva Orleans derrota a los grandes maestros europeos con una claridad desconcertante. El ajedrez descubre que la precisión también puede ser bella.',
+    links: [{ label: 'Morphy', href: '/maestros/morphy/' }, { label: 'La Ópera', href: '/clasicos/la-partida-de-la-opera/' }],
+  },
+  {
+    years: '1886',
+    title: 'El primer campeón del mundo',
+    text: 'Steinitz vence a Zukertort y se convierte en el primer campeón mundial oficial. Su escuela posicional desplaza al romanticismo, aunque no lo elimina.',
+    links: [{ label: 'Steinitz', href: '/maestros/steinitz/' }, { label: 'Escuela clásica', href: '/escuelas/clasica/' }],
+  },
+  {
+    years: '1894',
+    title: 'Lasker y la lucha',
+    text: 'Emanuel Lasker arrebata el título a Steinitz y comienza el reinado más largo de la historia. Su ajedrez es práctico, psicológico y difícil de clasificar.',
+    links: [{ label: 'Emanuel Lasker', href: '/maestros/lasker-emanuel/' }],
+  },
+  {
+    years: '1921',
+    title: 'Capablanca y la técnica',
+    text: 'El cubano se convierte en campeón del mundo y publica Chess Fundamentals. La sencillez se vuelve un ideal estético y un método de enseñanza.',
+    links: [{ label: 'Capablanca', href: '/maestros/capablanca/' }, { label: 'Chess Fundamentals', href: '/biblioteca/capablanca-fundamentals/' }],
+  },
+  {
+    years: '1925',
+    title: 'My System',
+    text: 'Nimzowitsch publica el manifiesto hipermoderno. El centro deja de ser una obligación y se convierte en un problema táctico y estratégico.',
+    links: [{ label: 'Nimzowitsch', href: '/maestros/nimzowitsch/' }, { label: 'My System', href: '/biblioteca/nimzowitsch-system/' }],
+  },
+  {
+    years: '1927',
+    title: 'Alekhine destrona a Capablanca',
+    text: 'El match de Buenos Aires cambia la historia. Alekhine combina preparación, cálculo y una imaginación que parece no tener límites.',
+    links: [{ label: 'Alekhine', href: '/maestros/alekhine/' }],
+  },
+  {
+    years: '1960',
+    title: 'Tal, el mago de Riga',
+    text: 'Mikhail Tal gana el campeonato del mundo con un estilo de sacrificio y riesgo. El romanticismo vuelve, ahora en clave soviética.',
+    links: [{ label: 'Tal', href: '/maestros/tal/' }, { label: 'Escuela soviética', href: '/escuelas/sovietica/' }],
+  },
+  {
+    years: '1972',
+    title: 'Fischer y la Guerra Fría',
+    text: 'El match de Reikiavik se convierte en un acontecimiento global. Fischer gana con una preparación y una voluntad que redefinen el profesionalismo.',
+    links: [{ label: 'Fischer', href: '/maestros/fischer/' }],
+  },
+  {
+    years: '1997',
+    title: 'El motor como rival',
+    text: 'Deep Blue vence a Kasparov. La relación entre el ajedrez humano y la máquina cambia para siempre: ya no se trata de calcular más, sino de comprender mejor.',
+    links: [{ label: 'El motor como herramienta', href: '/ensayos/el-motor-como-herramienta/' }],
+  },
+  {
+    years: '2024',
+    title: 'Gukesh y la nueva calma',
+    text: 'El indio se convierte en el campeón del mundo más joven de la historia. Su serenidad propone una forma contemporánea de habitar el tablero.',
+    links: [{ label: 'Gukesh', href: '/maestros/gukesh/' }, { label: 'Gukesh y la nueva calma', href: '/ensayos/gukesh-y-la-nueva-calma/' }],
+  },
+];
+---
+
+<BaseLayout
+  title="Historia"
+  description="Una cronología sentimental del ajedrez: del ajedrez moderno europeo a los motores y Gukesh."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Historia' }]} />
+    <SectionHead
+      eyebrow="Cronología"
+      title="Del café a la nube"
+      lede="Una historia sentimental del ajedrez en catorce momentos. No es una línea recta: es una conversación que cambia de acento."
+    />
+
+    <figure class="history-art">
+      <img
+        src={withBase('/art/staunton-saint-amant.webp')}
+        alt="Grabado del match de ajedrez entre Howard Staunton y Saint-Amant en 1843"
+        width="1400"
+        height="1096"
+        loading="lazy"
+      />
+      <figcaption>
+        Jean-Henri Marlet, <em>Le célèbre match d'échecs entre Staunton et Saint-Amant</em>,
+        c. 1843 · Dominio público
+      </figcaption>
+    </figure>
+
+    <div class="timeline">
+      {eras.map((era) => (
+        <section class="era">
+          <p class="era__years">{era.years}</p>
+          <div>
+            <h2 class="era__title">{era.title}</h2>
+            <p class="era__text">{era.text}</p>
+            {era.links.length > 0 && (
+              <p class="era__links">
+                {era.links.map((link) => (
+                  <a href={withBase(link.href)}>{link.label}</a>
+                ))}
+              </p>
+            )}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <div class="biblioteca-note">
+      <p>
+        Esta cronología es una puerta de entrada, no un tratado. Para la historia completa,
+        recomendamos <a href={withBase('/biblioteca/murray-history/')}>A History of Chess</a>,
+        de H. J. R. Murray.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { withBase } from '@/lib/url';
+---
+
+<BaseLayout title="Página no encontrada" noindex>
+  <section class="page shell not-found">
+    <p class="not-found__code">404</p>
+    <h1 class="not-found__title">Esta página se fue a jugar al café.</h1>
+    <p class="not-found__text">
+      El enlace no existe o cambió de casa. Puedes volver al inicio, explorar la biblioteca o
+      buscar en todo el archivo.
+    </p>
+    <div class="not-found__actions">
+      <a class="btn" href={withBase('/')}>Volver al inicio</a>
+      <a class="btn btn--ghost" href={withBase('/biblioteca/')}>Ir a la biblioteca</a>
+      <a class="btn btn--ghost" href={withBase('/buscar/')}>Buscar</a>
+    </div>
+    <div class="not-found__links">
+      <a href={withBase('/revistas/')}>Hemeroteca</a>
+      <a href={withBase('/clasicos/')}>Clásicos</a>
+      <a href={withBase('/maestros/')}>Maestros</a>
+      <a href={withBase('/rutas/')}>Rutas</a>
+      <a href={withBase('/ensayos/')}>Ensayos</a>
+    </div>
+  </section>
+</BaseLayout>

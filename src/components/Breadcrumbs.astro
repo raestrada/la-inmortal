@@ -1,0 +1,24 @@
+---
+import { withBase } from '@/lib/url';
+
+interface Crumbs {
+  label: string;
+  href?: string;
+}
+interface Props {
+  items: Crumbs[];
+}
+const { items } = Astro.props;
+---
+
+<nav class="crumbs" aria-label="Migas de pan">
+  <a href={withBase('/')}>La Inmortal</a>
+  {
+    items.map((item) => (
+      <>
+        <span aria-hidden="true">/</span>
+        {item.href ? <a href={item.href}>{item.label}</a> : <span>{item.label}</span>}
+      </>
+    ))
+  }
+</nav>

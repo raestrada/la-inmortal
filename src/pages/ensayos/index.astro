@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import EssayCard from '@/components/EssayCard.astro';
+import { getEnsayos } from '@/lib/content';
+
+const ensayos = await getEnsayos();
+---
+
+<BaseLayout
+  title="Ensayos"
+  description="Ensayos sobre ajedrez, belleza, riesgo y lectura: el cuaderno editorial de La Inmortal."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Ensayos' }]} />
+    <SectionHead
+      eyebrow="Cuaderno"
+      title="Ajedrez, belleza y todo lo demás"
+      lede="Notas sobre lo que el motor no mide: el riesgo, la atención, el placer de leer una posición."
+    />
+
+    <div class="essay-grid">
+      {ensayos.map((ensayo) => <EssayCard ensayo={ensayo} />)}
+    </div>
+  </div>
+</BaseLayout>

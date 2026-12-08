@@ -1,0 +1,160 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import RouteCard from '@/components/RouteCard.astro';
+import {
+  getEnsayos,
+  getEscuelas,
+  getLibros,
+  getMaestros,
+  getNumeros,
+  getPartidas,
+  getRevistas,
+  getRutas,
+  urlEnsayo,
+  urlEscuela,
+  urlLibro,
+  urlMaestro,
+  urlNumero,
+  urlPartida,
+  urlRevista,
+  type Ruta,
+} from '@/lib/content';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const rutas = await getRutas();
+  return rutas.map((ruta) => ({ params: { slug: ruta.id }, props: { ruta } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  ruta: Ruta;
+}
+const { ruta } = Astro.props;
+const d = ruta.data;
+const { Content } = await render(ruta);
+
+const [libros, revistas, numeros, partidas, maestros, ensayos, escuelasData] = await Promise.all([
+  getLibros(),
+  getRevistas(),
+  getNumeros(),
+  getPartidas(),
+  getMaestros(),
+  getEnsayos(),
+  getEscuelas(),
+]);
+
+const etiquetas: Record<string, string> = {
+  libro: 'Libro',
+  revista: 'Revista',
+  numero: 'Número',
+  partida: 'Partida',
+  maestro: 'Maestro',
+  ensayo: 'Ensayo',
+  escuela: 'Escuela',
+};
+
+function resolver(tipo: string, slug: string) {
+  if (tipo === 'libro') {
+    const item = libros.find((libro) => libro.id === slug);
+    return item ? { titulo: item.data.titulo, meta: `${item.data.anio}`, href: urlLibro(item) } : null;
+  }
+  if (tipo === 'revista') {
+    const item = revistas.find((revista) => revista.id === slug);
+    return item ? { titulo: item.data.titulo, meta: `${item.data.pais} · ${item.data.desde}`, href: urlRevista(item) } : null;
+  }
+  if (tipo === 'numero') {
+    const item = numeros.find((numero) => numero.id === slug);
+    const revista = item ? revistas.find((rev) => rev.id === item.data.coleccion) : undefined;
+    return item
+      ? {
+          titulo: `${revista?.data.titulo ?? item.data.coleccion} · ${item.data.numero ?? item.data.anio}`,
+          meta: `${item.data.anio}`,
+          href: urlNumero(item),
+        }
+      : null;
+  }
+  if (tipo === 'partida') {
+    const item = partidas.find((partida) => partida.id === slug);
+    return item ? { titulo: item.data.titulo, meta: `${item.data.anio} · ${item.data.lugar}`, href: urlPartida(item) } : null;
+  }
+  if (tipo === 'maestro') {
+    const item = maestros.find((maestro) => maestro.id === slug);
+    return item ? { titulo: item.data.nombre, meta: `${item.data.nacimiento}${item.data.muerte ? `–${item.data.muerte}` : ''}`, href: urlMaestro(item) } : null;
+  }
+  if (tipo === 'ensayo') {
+    const item = ensayos.find((ensayo) => ensayo.id === slug);
+    return item ? { titulo: item.data.titulo, meta: item.data.tema, href: urlEnsayo(item) } : null;
+  }
+  if (tipo === 'escuela') {
+    const item = escuelasData.find((escuela) => escuela.id === slug);
+    return item ? { titulo: item.data.nombre, meta: item.data.periodo, href: urlEscuela(item) } : null;
+  }
+  return null;
+}
+
+const pasos = d.pasos
+  .map((paso) => ({ ...paso, entidad: resolver(paso.tipo, paso.slug) }))
+  .filter((paso) => paso.entidad);
+const otras = (await getRutas()).filter((otra) => otra.id !== ruta.id).slice(0, 3);
+---
+
+<BaseLayout title={d.titulo} description={d.descripcion}>
+  <div class="page shell">
+    <Breadcrumbs
+      items={[
+        { label: 'Rutas', href: withBase('/rutas/') },
+        { label: d.titulo },
+      ]}
+    />
+
+    <header class="route-hero">
+      <p class="detail__eyebrow">Ruta de lectura · {pasos.length} pasos</p>
+      <h1 class="detail__title">{d.titulo}</h1>
+      <p class="detail__subtitle">{d.descripcion}</p>
+      {d.epigrafe && <p class="route-hero__epi">“{d.epigrafe}”</p>}
+    </header>
+
+    <div class="route-layout">
+      <div class="route-body">
+        <ol class="route-steps">
+          {pasos.map((paso, index) => (
+            <li class="route-step" data-index={String(index + 1).padStart(2, '0')}>
+              <p class="route-step__type">{etiquetas[paso.tipo]} · {paso.entidad?.meta}</p>
+              <h2 class="route-step__title">
+                <a href={paso.entidad?.href}>{paso.entidad?.titulo}</a>
+              </h2>
+              <p class="route-step__note">{paso.nota}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div class="prose mt-l">
+          <Content />
+        </div>
+      </div>
+
+      <aside class="route-aside">
+        <div class="side-index">
+          <p class="side-index__title">En esta ruta</p>
+          <ul>
+            {pasos.map((paso) => (
+              <li><a href={paso.entidad?.href}>{paso.entidad?.titulo}</a></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+
+    {otras.length > 0 && (
+      <div class="detail-section">
+        <h2 class="detail-section__title">Otras rutas</h2>
+        <div class="route-grid">
+          {otras.map((otra) => <RouteCard ruta={otra} />)}
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>

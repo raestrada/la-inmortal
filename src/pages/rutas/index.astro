@@ -1,0 +1,27 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import RouteCard from '@/components/RouteCard.astro';
+import { getRutas } from '@/lib/content';
+
+const rutas = await getRutas();
+---
+
+<BaseLayout
+  title="Rutas de lectura"
+  description="Itinerarios curados para entrar a la biblioteca y la hemeroteca de La Inmortal sin perderse del todo."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Rutas' }]} />
+    <SectionHead
+      eyebrow="Cuaderno · itinerarios"
+      title="Rutas para perderse"
+      lede="Un hilo para entrar al archivo sin perderse del todo. Cada ruta combina libros, revistas, partidas y ensayos."
+    />
+
+    <div class="route-grid">
+      {rutas.map((ruta) => <RouteCard ruta={ruta} />)}
+    </div>
+  </div>
+</BaseLayout>

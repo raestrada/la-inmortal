@@ -1,0 +1,18 @@
+---
+import { urlPartida, type Partida } from '@/lib/content';
+
+interface Props {
+  partida: Partida;
+}
+const { partida } = Astro.props;
+const d = partida.data;
+---
+
+<a class="game-row" href={urlPartida(partida)}>
+  <span class="game-row__year">{d.anio}</span>
+  <span>
+    <span class="game-row__title">{d.titulo}</span>
+    <span class="game-row__meta">{d.blanca} – {d.negra} · {d.lugar}</span>
+  </span>
+  <span class="game-row__result">{d.resultado}</span>
+</a>

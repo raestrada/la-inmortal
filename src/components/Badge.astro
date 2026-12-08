@@ -1,0 +1,16 @@
+---
+import { licencias, type Licencia } from '@/lib/taxonomy';
+
+interface Props {
+  licencia: Licencia;
+  small?: boolean;
+}
+
+const { licencia, small = false } = Astro.props;
+const info = licencias[licencia];
+---
+
+<span
+  class:list={['badge', info.className, small && 'badge--small']}
+  title={info.tip}
+>{info.label}</span>

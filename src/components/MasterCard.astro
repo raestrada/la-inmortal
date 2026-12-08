@@ -1,0 +1,21 @@
+---
+import { iniciales, urlMaestro, type Maestro } from '@/lib/content';
+import { escuelaLabel } from '@/lib/taxonomy';
+
+interface Props {
+  maestro: Maestro;
+}
+const { maestro } = Astro.props;
+const d = maestro.data;
+---
+
+<a class="master-card" href={urlMaestro(maestro)} data-item data-escuela={d.escuela} data-titulo={d.nombre}>
+  <div>
+    <div class="master-card__name">{d.nombre}</div>
+    <div class="master-card__meta">
+      {d.pais} · {d.nacimiento}{d.muerte ? `–${d.muerte}` : ''} · {escuelaLabel(d.escuela)}
+    </div>
+  </div>
+  <p class="master-card__epi">{d.epigrafe}</p>
+  <span class="master-card__mono" aria-hidden="true">{iniciales(d.completo)}</span>
+</a>

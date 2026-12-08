@@ -1,0 +1,108 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { withBase } from '@/lib/url';
+---
+
+<BaseLayout
+  title="Fuentes y método"
+  description="Cómo se construye La Inmortal: fuentes de dominio público, verificación de metadatos, edición con LLM y publicación estática."
+>
+  <article class="page shell shell--narrow">
+    <Breadcrumbs items={[{ label: 'Fuentes y método' }]} />
+
+    <header class="essay-hero">
+      <p class="detail__eyebrow">El archivo · método</p>
+      <h1 class="detail__title">Fuentes y método</h1>
+      <p class="detail__subtitle">Cómo se elige, se verifica y se escribe cada ficha</p>
+    </header>
+
+    <div class="prose mt-l">
+      <p>
+        La Inmortal es un archivo editorial, no una biblioteca clandestina. Cada ficha declara su
+        fuente, su licencia y la fecha en que fue verificada. El principio es simple: si una obra
+        es libre, la mostramos y enlazamos a su digitalización; si no lo es, la referenciamos sin
+        alojarla.
+      </p>
+
+      <h2>Fuentes principales</h2>
+      <ul>
+        <li>
+          <strong>Internet Archive</strong>: digitalizaciones de obras en dominio público,
+          metadatos bibliográficos y archivos PDF o de texto completo. Cada ficha incluye el
+          identificador del ítem para que el enlace sea verificable.
+        </li>
+        <li>
+          <strong>Wikimedia Commons</strong>: imágenes de dominio público o con licencias libres.
+          La pintura de portada es <em>The Chess Players</em> (1876), de Thomas Eakins, Met,
+          CC0.
+        </li>
+        <li>
+          <strong>Bibliografía especializada</strong>: historias del ajedrez, manuales y revistas
+          citadas en las fichas. Las afirmaciones históricas se contrastan con las fuentes
+          disponibles; cuando hay duda, se indica.
+        </li>
+      </ul>
+
+      <h2>Criterios de selección</h2>
+      <p>
+        No intentamos reunir «todo el ajedrez». Sería imposible y, sobre todo, poco útil. Elegimos
+        obras que abren una conversación: manuales que enseñan a mirar, revistas que muestran el
+        juego en movimiento, partidas que se recuerdan, libros que discuten con su época.
+      </p>
+      <p>
+        Cada libro recibe una guía de lectura breve, escrita para este archivo. No es un resumen
+        académico: es una invitación. Cada número de revista lleva una nota editorial y una lista
+        de gemas para orientar la lectura.
+      </p>
+
+      <h2>Verificación</h2>
+      <p>
+        Los metadatos se comprueban contra el registro de Internet Archive: título, autor, año,
+        idioma y disponibilidad. La fecha de verificación queda visible en la ficha del libro.
+        Los enlaces se revisan periódicamente; si encuentras uno roto, puedes abrir un
+        <a href="https://github.com/raestrada/la-inmortal/issues">issue en GitHub</a>.
+      </p>
+      <p>
+        Cuando un dato no se puede confirmar, se omite o se marca como referencia. Preferimos una
+        ficha incompleta a una ficha inventada.
+      </p>
+
+      <h2>Escritura con LLM</h2>
+      <p>
+        Los textos editoriales —guías de lectura, retratos, ensayos, notas de números— se
+        redactan con ayuda de un modelo de lenguaje, a partir de las fuentes y del catálogo. El
+        contenido se revisa y se guarda como texto estático en el repositorio. El sitio no llama a
+        ningún modelo en tiempo de ejecución: no hay base de datos, no hay API, no hay prompts
+        ocultos.
+      </p>
+      <p>
+        Esto tiene una ventaja práctica: todo el archivo es reproducible, versionado y auditable.
+        Si una ficha contiene un error, se corrige en el repositorio y se vuelve a publicar.
+      </p>
+
+      <h2>Cómo está hecho</h2>
+      <ul>
+        <li>Astro 5 con colecciones de contenido tipadas y MDX.</li>
+        <li>Búsqueda sobre un índice JSON generado en el build; Pagefind deja además un índice de texto completo preparado para futuras interfaces.</li>
+        <li>GitHub Pages, sin servidor ni base de datos.</li>
+        <li>Tipografías Fraunces, Source Serif 4, Manrope y JetBrains Mono (SIL OFL).</li>
+        <li>Tablero interactivo con cm-chessboard y chess.js (MIT).</li>
+      </ul>
+
+      <h2>Cómo colaborar</h2>
+      <p>
+        Si conoces una edición libre que debería estar aquí, o detectas un error de atribución,
+        escríbenos a través del repositorio. Aceptamos sugerencias con fuente verificable. No
+        aceptamos copias de obras protegidas.
+      </p>
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <p class="biblioteca-note">
+      Consulta también <a href={withBase('/licencias/')}>Licencias y derechos</a> y el
+      <a href={withBase('/manifiesto/')}>manifiesto</a>.
+    </p>
+  </article>
+</BaseLayout>

@@ -1,0 +1,113 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Cover from '@/components/Cover.astro';
+import IssueCard from '@/components/IssueCard.astro';
+import { getNumeros, getRevistas, urlRevista, type Numero, type Revista } from '@/lib/content';
+import { idiomaLabel } from '@/lib/taxonomy';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const numeros = await getNumeros();
+  return numeros.map((numero) => ({
+    params: { coleccion: numero.data.coleccion, numero: numero.id },
+    props: { numero },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  numero: Numero;
+}
+const { numero } = Astro.props;
+const d = numero.data;
+const revistas = await getRevistas();
+const revista: Revista | undefined = revistas.find((item) => item.id === d.coleccion);
+const relacionados = (await getNumeros())
+  .filter((item) => item.data.coleccion === d.coleccion && item.id !== numero.id)
+  .slice(0, 4);
+const titulo = revista?.data.titulo ?? d.coleccion;
+---
+
+<BaseLayout
+  title={`${titulo} ${d.numero ?? d.anio}`}
+  description={d.notaEditorial}
+>
+  <div class="page shell">
+    <Breadcrumbs
+      items={[
+        { label: 'Hemeroteca', href: withBase('/revistas/') },
+        { label: titulo, href: revista ? urlRevista(revista) : undefined },
+        { label: d.numero ?? String(d.anio) },
+      ]}
+    />
+
+    <div class="detail">
+      <aside class="detail__side">
+        <div class="detail__cover">
+          <Cover titulo={titulo} autor={d.numero ?? String(d.anio)} anio={d.anio} tipo="numero" wide eager />
+        </div>
+        <div class="detail__aside">
+          <span class="badge badge--pd">Dominio público</span>
+          <p class="detail__note">Digitalizado y disponible en {d.fuente.nombre}.</p>
+        </div>
+      </aside>
+
+      <div class="detail__main">
+        <p class="detail__eyebrow">{titulo} · {d.anio}</p>
+        <h1 class="detail__title">{d.numero ?? `Número de ${d.anio}`}</h1>
+        <p class="detail__byline">
+          {d.anio} <span>· {d.pais ?? revista?.data.pais} · {idiomaLabel(d.idioma)}{d.editor ? ` · ${d.editor}` : ''}</span>
+        </p>
+
+        <p class="issue-lead">{d.notaEditorial}</p>
+
+        <div class="detail__actions">
+          {d.enlaces?.leer && (
+            <a class="btn" href={d.enlaces.leer} target="_blank" rel="noopener">
+              Leer en {d.fuente.nombre} <span class="btn__arrow" aria-hidden="true">↗</span>
+            </a>
+          )}
+          {d.enlaces?.pdf && (
+            <a class="btn btn--ghost" href={d.enlaces.pdf} target="_blank" rel="noopener">
+              Descargar PDF
+            </a>
+          )}
+        </div>
+
+        {d.gemas.length > 0 && (
+          <div class="gems">
+            <p class="gems__title">Gemas de este número</p>
+            <ul>
+              {d.gemas.map((gema) => <li>{gema}</li>)}
+            </ul>
+          </div>
+        )}
+
+        <div class="detail-section">
+          <h2 class="detail-section__title">Ficha</h2>
+          <table class="meta-table">
+            <tbody>
+              <tr><th>Colección</th><td>{revista ? <a href={urlRevista(revista)}>{titulo}</a> : titulo}</td></tr>
+              <tr><th>Año</th><td>{d.anio}</td></tr>
+              {d.numero && <tr><th>Número</th><td>{d.numero}</td></tr>}
+              {d.pais && <tr><th>País</th><td>{d.pais}</td></tr>}
+              <tr><th>Idioma</th><td>{idiomaLabel(d.idioma)}</td></tr>
+              {d.editor && <tr><th>Editor</th><td>{d.editor}</td></tr>}
+              <tr><th>Fuente</th><td><a href={d.fuente.url} target="_blank" rel="noopener">{d.fuente.nombre}</a></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        {relacionados.length > 0 && (
+          <div class="detail-section">
+            <h2 class="detail-section__title">Más de {titulo}</h2>
+            <div class="issue-grid">
+              {relacionados.map((item) => <IssueCard numero={item} revista={revista} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

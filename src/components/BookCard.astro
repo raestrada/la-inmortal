@@ -1,0 +1,46 @@
+---
+import Cover from './Cover.astro';
+import Badge from './Badge.astro';
+import { autoria, urlLibro, type Libro } from '@/lib/content';
+import { escuelaLabel } from '@/lib/taxonomy';
+
+interface Props {
+  libro: Libro;
+  eager?: boolean;
+}
+const { libro, eager = false } = Astro.props;
+const d = libro.data;
+---
+
+<article
+  class="book-card"
+  data-item
+  data-escuela={d.escuela}
+  data-tipo={d.tipo}
+  data-anio={d.anio}
+  data-idioma={d.idioma}
+  data-titulo={d.titulo}
+>
+  <div class="book-card__cover">
+    <a href={urlLibro(libro)} aria-label={`Ver la ficha de ${d.titulo}`}>
+      <Cover
+        titulo={d.titulo}
+        autor={d.autor}
+        anio={d.anio}
+        escuela={d.escuela}
+        eager={eager}
+      />
+    </a>
+    <div class="book-card__badge">
+      <Badge licencia={d.licencia} small />
+    </div>
+  </div>
+  <div class="book-card__body">
+    <h3 class="book-card__title"><a href={urlLibro(libro)}>{d.titulo}</a></h3>
+    <p class="book-card__author">{autoria(d.autor)}</p>
+    <p class="book-card__meta">
+      <span>{d.anio}</span>
+      <span>{escuelaLabel(d.escuela)}</span>
+    </p>
+  </div>
+</article>

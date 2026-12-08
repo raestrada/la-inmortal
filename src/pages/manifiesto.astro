@@ -1,0 +1,105 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { withBase } from '@/lib/url';
+---
+
+<BaseLayout
+  title="Manifiesto"
+  description="Por qué La Inmortal existe: el ajedrez como arte, la lectura como entrenamiento y el motor como herramienta, no como fin."
+>
+  <article class="page shell shell--narrow">
+    <Breadcrumbs items={[{ label: 'Manifiesto' }]} />
+
+    <header class="essay-hero">
+      <p class="detail__eyebrow">La Inmortal · colofón</p>
+      <h1 class="detail__title">El ajedrez como arte de vivir</h1>
+      <p class="detail__subtitle">Un manifiesto en siete fragmentos</p>
+    </header>
+
+    <div class="prose mt-l">
+      <p>
+        Este sitio nació de una incomodidad. Cada vez que alguien descubre el ajedrez, se le
+        entrega una barra de evaluación. Cada vez que pregunta por una partida, recibe un número.
+        Cada vez que quiere entender, se le ofrece una variante. El cálculo ocupa todo el espacio,
+        y la pregunta más antigua —¿por qué jugamos?— queda sin respuesta.
+      </p>
+
+      <p>
+        No estamos en contra del motor. Sería absurdo. La máquina nos enseñó a defender, a
+        corregir nuestros prejuicios, a ver recursos donde antes había silencio. Pero una
+        herramienta no es una tradición. Y el ajedrez tiene una tradición larga, hecha de libros,
+        revistas, cafés, partidas comentadas y discusiones que duraron décadas.
+      </p>
+
+      <h2>1. El motor es una herramienta, no el fin</h2>
+      <p>
+        El motor responde «qué». Nosotros queremos preguntar «por qué». Una evaluación no explica
+        una idea; una variante no cuenta una historia. La comprensión exige tiempo, lenguaje y
+        una cierta generosidad hacia el rival. Eso no se calcula: se aprende.
+      </p>
+
+      <h2>2. Jugar bonito es pensar mejor</h2>
+      <p>
+        La belleza no es un adorno que se añade a la victoria. Es una hipótesis sobre la posición.
+        Cuando Anderssen sacrifica una dama, está diciendo: «creo que la geometría importa más que
+        el material». A veces se equivoca. Pero la idea sigue siendo una forma de conocimiento.
+      </p>
+
+      <h2>3. Leer es entrenar la mirada</h2>
+      <p>
+        Un libro de ajedrez no es una base de datos. Es una voz que elige, ordena y calla. Leerlo
+        es aceptar una interpretación y discutir con ella. Las revistas del siglo XIX nos enseñan
+        algo que los manuales olvidan: que el ajedrez fue, antes que nada, una conversación.
+      </p>
+
+      <h2>4. El archivo es un bien común</h2>
+      <p>
+        Las obras en dominio público pertenecen a todos. Nuestro trabajo es hacerlas visibles,
+        ordenarlas y darles un contexto. Cuando una obra no es libre, no la alojamos: la
+        referenciamos y enlazamos a su fuente legítima. La cultura no se construye sobre el
+        atropello.
+      </p>
+
+      <h2>5. La lentitud es una forma de respeto</h2>
+      <p>
+        Este sitio no tiene feed infinito ni notificaciones. No quiere retenerte: quiere que te
+        quedes el tiempo necesario para leer una ficha, mirar una partida, abrir una revista.
+        La atención es el recurso más escaso del siglo XXI. También el más valioso.
+      </p>
+
+      <h2>6. El ajedrez es de quien lo juega</h2>
+      <p>
+        No hay una manera correcta de amar el ajedrez. Hay quien colecciona aperturas, quien
+        estudia finales, quien solo quiere jugar con amigos. Hay quien lee a Nimzowitsch en la
+        cama y quien nunca abrió un libro. Todos tienen derecho a su parte del juego.
+      </p>
+
+      <h2>7. Jugar con amor</h2>
+      <p>
+        La frase es de Gukesh, o de cualquiera que haya entendido algo esencial: el ajedrez no
+        nos debe nada. Nos da un tablero, sesenta y cuatro casillas y la posibilidad de pensar
+        con otra persona. Eso es suficiente. Todo lo demás —los títulos, los ratings, las
+        evaluaciones— es una forma de olvidarlo.
+      </p>
+
+      <p>
+        Este archivo es nuestra manera de recordarlo. Está hecho con tinta, con libros viejos y
+        con la convicción de que la belleza, en ajedrez, no es un lujo: es una razón.
+      </p>
+
+      <p class="manifesto-sign">
+        <span>La Inmortal</span>
+        <em>Buenos Aires · MMXXVI</em>
+      </p>
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <p class="biblioteca-note">
+      Si quieres saber cómo se elige y verifica el material, lee
+      <a href={withBase('/fuentes/')}>Fuentes y método</a>. Si te interesa la parte legal,
+      consulta <a href={withBase('/licencias/')}>Licencias y derechos</a>.
+    </p>
+  </article>
+</BaseLayout>

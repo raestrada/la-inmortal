@@ -1,0 +1,61 @@
+---
+import { withBase } from '@/lib/url';
+import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="shell">
+    <div class="footer__inner">
+      <div class="footer__brand-col">
+        <div class="footer__brand">La <em>Inmortal</em></div>
+        <div class="footer__tag">{t('site.tagline')}</div>
+        <p class="footer__text">
+          Un archivo para los que juegan con amor: libros, revistas y partidas que enseñan a mirar.
+          El motor calcula; nosotros leemos.
+        </p>
+      </div>
+
+      <div>
+        <h3>{t('footer.explorar')}</h3>
+        <ul>
+          <li><a href={withBase('/biblioteca/')}>{t('nav.biblioteca')}</a></li>
+          <li><a href={withBase('/revistas/')}>{t('nav.revistas')}</a></li>
+          <li><a href={withBase('/clasicos/')}>{t('nav.clasicos')}</a></li>
+          <li><a href={withBase('/maestros/')}>{t('nav.maestros')}</a></li>
+          <li><a href={withBase('/escuelas/')}>{t('nav.escuelas')}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>{t('footer.archivo')}</h3>
+        <ul>
+          <li><a href={withBase('/rutas/')}>{t('nav.rutas')}</a></li>
+          <li><a href={withBase('/ensayos/')}>{t('nav.ensayos')}</a></li>
+          <li><a href={withBase('/historia/')}>{t('nav.historia')}</a></li>
+          <li><a href={withBase('/citas/')}>{t('nav.citas')}</a></li>
+          <li><a href={withBase('/buscar/')}>{t('nav.buscar')}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3>{t('footer.legal')}</h3>
+        <ul>
+          <li><a href={withBase('/manifiesto/')}>{t('nav.manifiesto')}</a></li>
+          <li><a href={withBase('/fuentes/')}>{t('footer.fuentes')}</a></li>
+          <li><a href={withBase('/licencias/')}>{t('footer.licencias')}</a></li>
+          <li><a href={withBase('/rss.xml')}>RSS</a></li>
+          <li><a href="https://github.com/raestrada/la-inmortal">GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span>© {year} La Inmortal · Edición primera</span>
+      <span>{t('footer.hecho')}</span>
+    </div>
+  </div>
+</footer>

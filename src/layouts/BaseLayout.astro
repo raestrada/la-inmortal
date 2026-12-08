@@ -1,0 +1,143 @@
+---
+import '@fontsource-variable/fraunces/full.css';
+import '@fontsource-variable/fraunces/full-italic.css';
+import '@fontsource-variable/source-serif-4/wght.css';
+import '@fontsource-variable/source-serif-4/wght-italic.css';
+import '@fontsource-variable/manrope/wght.css';
+import '@fontsource-variable/jetbrains-mono/wght.css';
+import '@/styles/global.css';
+
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import QuickSearch from '@/components/QuickSearch.astro';
+import { absoluteUrl, BASE, withBase } from '@/lib/url';
+import { getLangFromUrl, useTranslations } from '@/i18n/utils';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: 'website' | 'article' | 'book';
+  noindex?: boolean;
+}
+
+const {
+  title = 'La Inmortal',
+  description,
+  image = '/art/og-la-inmortal.jpg',
+  type = 'website',
+  noindex = false,
+} = Astro.props;
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const descripcion = description ?? t('site.description');
+
+const pageTitle =
+  title === 'La Inmortal' ? `${t('site.name')} — ${t('site.tagline')}` : `${title} · ${t('site.name')}`;
+const canonicalPath = Astro.url.pathname.endsWith('/404/')
+  ? Astro.url.pathname.replace('/404/', '/404.html')
+  : Astro.url.pathname;
+const canonical = new URL(canonicalPath, Astro.site ?? 'https://raestrada.github.io').href;
+const ogImage = /^https?:\/\//.test(image) ? image : absoluteUrl(image);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'La Inmortal',
+  alternateName: 'La Inmortal — biblioteca romántica del ajedrez',
+  url: absoluteUrl('/'),
+  description: descripcion,
+  inLanguage: lang,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${absoluteUrl('/buscar/')}?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+---
+
+<!doctype html>
+<html lang={lang} data-theme="day" data-base={BASE}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={lang} href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title="La Inmortal" href={withBase('/rss.xml')} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="La Inmortal" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:locale" content={lang === 'es' ? 'es_AR' : 'en_US'} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={descripcion} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <meta name="theme-color" content="#f7f2e8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#14150f" media="(prefers-color-scheme: dark)" />
+
+    <script is:inline>
+      (() => {
+        try {
+          const stored = localStorage.getItem('li-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme = stored || (prefersDark ? 'night' : 'day');
+        } catch {
+          document.documentElement.dataset.theme = 'day';
+        }
+      })();
+    </script>
+
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <Header />
+    <main id="contenido" data-pagefind-body>
+      <slot />
+    </main>
+    <Footer />
+    <QuickSearch />
+
+    <script>
+      const root = document.documentElement;
+      const themeToggle = document.querySelector('[data-theme-toggle]');
+      const applyThemeLabel = () => {
+        if (!themeToggle) return;
+        const night = root.dataset.theme === 'night';
+        themeToggle.setAttribute('aria-label', night ? 'Cambiar a modo papel' : 'Cambiar a modo noche');
+        themeToggle.setAttribute('title', night ? 'Modo papel' : 'Modo noche');
+      };
+      applyThemeLabel();
+      themeToggle?.addEventListener('click', () => {
+        const next = root.dataset.theme === 'night' ? 'day' : 'night';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('li-theme', next);
+        } catch {}
+        applyThemeLabel();
+      });
+
+      const navToggle = document.querySelector('[data-nav-toggle]');
+      const mobileNav = document.querySelector('[data-mobile-nav]');
+      navToggle?.addEventListener('click', () => {
+        if (!mobileNav) return;
+        const open = mobileNav.getAttribute('data-open') !== 'true';
+        mobileNav.setAttribute('data-open', String(open));
+        navToggle.setAttribute('aria-expanded', String(open));
+        navToggle.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      });
+    </script>
+  </body>
+</html>

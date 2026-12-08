@@ -1,0 +1,90 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import BookCard from '@/components/BookCard.astro';
+import GameRow from '@/components/GameRow.astro';
+import MasterCard from '@/components/MasterCard.astro';
+import { getLibros, getMaestros, getPartidas, type Maestro } from '@/lib/content';
+import { escuelaLabel } from '@/lib/taxonomy';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const maestros = await getMaestros();
+  return maestros.map((maestro) => ({ params: { slug: maestro.id }, props: { maestro } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  maestro: Maestro;
+}
+const { maestro } = Astro.props;
+const d = maestro.data;
+const { Content } = await render(maestro);
+
+const [libros, partidas, maestros] = await Promise.all([getLibros(), getPartidas(), getMaestros()]);
+const librosRelacionados = libros.filter((libro) => libro.data.maestros.includes(maestro.id));
+const partidasRelacionadas = partidas.filter((partida) => partida.data.maestros.includes(maestro.id));
+const otros = maestros.filter((otro) => otro.id !== maestro.id && otro.data.escuela === d.escuela).slice(0, 3);
+---
+
+<BaseLayout
+  title={d.nombre}
+  description={`${d.completo} (${d.nacimiento}${d.muerte ? `–${d.muerte}` : ''}). ${d.epigrafe}`}
+>
+  <div class="page shell">
+    <Breadcrumbs
+      items={[
+        { label: 'Maestros', href: withBase('/maestros/') },
+        { label: d.nombre },
+      ]}
+    />
+
+    <header class="master-hero">
+      <div>
+        <p class="detail__eyebrow">{escuelaLabel(d.escuela)} · {d.estilo}</p>
+        <h1 class="detail__title">{d.nombre}</h1>
+        <p class="detail__byline">
+          {d.completo} <span>· {d.pais} · {d.nacimiento}{d.muerte ? `–${d.muerte}` : ''}</span>
+        </p>
+        <p class="master-hero__epi">“{d.epigrafe}”</p>
+      </div>
+      <div class="master-hero__seal" aria-hidden="true">
+        <span>{d.nacimiento}</span>
+        <strong>{d.nombre.split(' ').slice(-1)[0]}</strong>
+        <span>{d.muerte ?? '—'}</span>
+      </div>
+    </header>
+
+    <div class="prose master-bio">
+      <Content />
+    </div>
+
+    {partidasRelacionadas.length > 0 && (
+      <div class="detail-section">
+        <h2 class="detail-section__title">Partidas</h2>
+        <div class="game-list">
+          {partidasRelacionadas.map((partida) => <GameRow partida={partida} />)}
+        </div>
+      </div>
+    )}
+
+    {librosRelacionados.length > 0 && (
+      <div class="detail-section">
+        <h2 class="detail-section__title">Biblioteca</h2>
+        <div class="book-grid">
+          {librosRelacionados.map((libro) => <BookCard libro={libro} />)}
+        </div>
+      </div>
+    )}
+
+    {otros.length > 0 && (
+      <div class="detail-section">
+        <h2 class="detail-section__title">Otros maestros de la escuela</h2>
+        <div class="master-grid">
+          {otros.map((otro) => <MasterCard maestro={otro} />)}
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>

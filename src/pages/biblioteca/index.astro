@@ -1,0 +1,96 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import BookCard from '@/components/BookCard.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { getLibros } from '@/lib/content';
+import { escuelas } from '@/lib/taxonomy';
+import { withBase } from '@/lib/url';
+
+const libros = await getLibros();
+const counts = Object.fromEntries(
+  Object.keys(escuelas).map((key) => [key, libros.filter((libro) => libro.data.escuela === key).length]),
+);
+---
+
+<BaseLayout
+  title="Biblioteca"
+  description="Libros de ajedrez ordenados por escuela, maestro y estilo. Manuales, historia, filosofía y partidas comentadas, con guía de lectura y enlaces a su fuente."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Biblioteca' }]} />
+    <SectionHead
+      eyebrow="Archivo · libros"
+      title="Biblioteca"
+      lede="Libros para aprender, discutir y volver. Ordenados por escuela, maestro y estilo, con una guía de lectura para cada uno."
+    />
+
+    <div class="filters" data-filters>
+      <span class="filters__label">Escuela</span>
+      <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">
+        Todas <span class="school-chip__count">{libros.length}</span>
+      </button>
+      {Object.entries(escuelas).map(([key, escuela]) => (
+        <button class="chip" type="button" data-filter={key} aria-pressed="false">
+          {escuela.label} <span class="school-chip__count">{counts[key]}</span>
+        </button>
+      ))}
+      <span class="filters__count" data-filter-count>{libros.length} libros</span>
+    </div>
+
+    <div class="book-grid" data-items>
+      {libros.map((libro, index) => <BookCard libro={libro} eager={index < 8} />)}
+    </div>
+
+    <p class="empty-state" data-empty hidden>
+      No hay libros en esta escuela todavía. <a href={withBase('/biblioteca/')}>Ver todos</a>.
+    </p>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <div class="biblioteca-note">
+      <p>
+        Cada ficha indica la licencia de la obra y enlaza a su fuente. Las obras en dominio
+        público se pueden leer y descargar libremente; las demás son solo referencia.
+        <a href={withBase('/licencias/')}>Más sobre licencias</a>.
+      </p>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+  const items = Array.from(document.querySelectorAll<HTMLElement>('[data-items] [data-item]'));
+  const count = document.querySelector<HTMLElement>('[data-filter-count]');
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  function apply(value: string) {
+    let visible = 0;
+    items.forEach((item) => {
+      const show = value === 'all' || item.dataset.escuela === value;
+      item.hidden = !show;
+      if (show) visible++;
+    });
+    buttons.forEach((button) => {
+      const active = button.dataset.filter === value;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+    if (count) count.textContent = `${visible} ${visible === 1 ? 'libro' : 'libros'}`;
+    if (empty) empty.hidden = visible !== 0;
+  }
+
+  buttons.forEach((button) => {
+    button.addEventListener('click', () => {
+      const value = button.dataset.filter ?? 'all';
+      apply(value);
+      const url = new URL(window.location.href);
+      if (value === 'all') url.searchParams.delete('escuela');
+      else url.searchParams.set('escuela', value);
+      window.history.replaceState({}, '', url);
+    });
+  });
+
+  const initial = new URLSearchParams(window.location.search).get('escuela') ?? 'all';
+  apply(initial);
+</script>

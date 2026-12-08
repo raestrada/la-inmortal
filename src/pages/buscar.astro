@@ -1,0 +1,228 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import { withBase } from '@/lib/url';
+
+const indexUrl = withBase('/buscar-index.json');
+---
+
+<BaseLayout
+  title="Buscar"
+  description="Busca en todo el archivo de La Inmortal: libros, revistas, números, maestros, partidas, ensayos y rutas."
+  noindex
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Buscar' }]} />
+    <SectionHead
+      eyebrow="Archivo · búsqueda"
+      title="Todo el archivo, en una caja de luz"
+      lede="Busca por título, autor, maestro, año o cualquier palabra del texto."
+    />
+
+    <div class="search-page" data-search data-index={indexUrl}>
+      <label class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle>
+          <path d="m15.5 15.5 4.5 4.5"></path>
+        </svg>
+        <span class="visually-hidden">Buscar en el archivo</span>
+        <input
+          type="search"
+          data-search-input
+          placeholder="Un libro, una revista, una partida…"
+          autocomplete="off"
+          spellcheck="false"
+          autofocus
+        />
+      </label>
+
+      <div class="search-facets" data-search-facets>
+        <button class="chip is-active" type="button" data-type="all" aria-pressed="true">Todo</button>
+        <button class="chip" type="button" data-type="libro" aria-pressed="false">Libros</button>
+        <button class="chip" type="button" data-type="revista" aria-pressed="false">Revistas</button>
+        <button class="chip" type="button" data-type="numero" aria-pressed="false">Números</button>
+        <button class="chip" type="button" data-type="maestro" aria-pressed="false">Maestros</button>
+        <button class="chip" type="button" data-type="partida" aria-pressed="false">Partidas</button>
+        <button class="chip" type="button" data-type="ensayo" aria-pressed="false">Ensayos</button>
+        <button class="chip" type="button" data-type="ruta" aria-pressed="false">Rutas</button>
+        <button class="chip" type="button" data-type="escuela" aria-pressed="false">Escuelas</button>
+      </div>
+
+      <p class="search-status" data-search-status>Escribe para buscar en todo el archivo.</p>
+      <div class="search-results" data-search-results></div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-search]');
+  if (root) {
+    const indexUrl = root.dataset.index!;
+    const input = root.querySelector<HTMLInputElement>('[data-search-input]')!;
+    const status = root.querySelector<HTMLElement>('[data-search-status]')!;
+    const results = root.querySelector<HTMLElement>('[data-search-results]')!;
+    const facets = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-type]'));
+
+    type Entry = {
+      type: string;
+      titulo: string;
+      subtitulo?: string;
+      url: string;
+      anio?: number;
+      texto?: string;
+      meta?: string;
+    };
+
+    const labels: Record<string, string> = {
+      libro: 'Libro',
+      revista: 'Revista',
+      numero: 'Número',
+      maestro: 'Maestro',
+      partida: 'Partida',
+      ensayo: 'Ensayo',
+      ruta: 'Ruta',
+      escuela: 'Escuela',
+    };
+
+    const glyphs: Record<string, string> = {
+      libro: '♞',
+      revista: '♜',
+      numero: '♜',
+      maestro: '♚',
+      partida: '♛',
+      ensayo: '❦',
+      ruta: '➶',
+      escuela: '♝',
+    };
+
+    let entries: Entry[] = [];
+    let type = new URLSearchParams(location.search).get('tipo') ?? 'all';
+
+    const normalize = (value: string) =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    const escapeHtml = (value: string) =>
+      value.replace(/[&<>"']/g, (char) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] as string,
+      );
+
+    function highlight(text: string, query: string) {
+      const safe = escapeHtml(text);
+      if (!query) return safe;
+      const index = normalize(text).indexOf(normalize(query));
+      if (index < 0) return safe;
+      const before = escapeHtml(text.slice(0, index));
+      const match = escapeHtml(text.slice(index, index + query.length));
+      const after = escapeHtml(text.slice(index + query.length));
+      return `${before}<mark>${match}</mark>${after}`;
+    }
+
+    function score(entry: Entry, query: string) {
+      const title = normalize(entry.titulo);
+      const subtitle = normalize(entry.subtitulo ?? '');
+      const text = normalize(entry.texto ?? '');
+      if (title === query) return 100;
+      if (title.startsWith(query)) return 80;
+      if (title.includes(query)) return 60;
+      if (subtitle.includes(query)) return 40;
+      if (text.includes(query)) return 15;
+      return 0;
+    }
+
+    function render() {
+      const query = normalize(input.value.trim());
+      let filtered = entries.filter((entry) => type === 'all' || entry.type === type);
+      if (query) {
+        filtered = filtered
+          .map((entry) => ({ entry, value: score(entry, query) }))
+          .filter((row) => row.value > 0)
+          .sort((a, b) => b.value - a.value || (b.entry.anio ?? 0) - (a.entry.anio ?? 0))
+          .slice(0, 60)
+          .map((row) => row.entry);
+      } else {
+        filtered = filtered.slice(0, 18);
+      }
+
+      status.textContent = query
+        ? `${filtered.length} resultado${filtered.length === 1 ? '' : 's'} para “${input.value.trim()}”`
+        : 'Sugerencias del archivo. Escribe para buscar.';
+
+      results.innerHTML = filtered
+        .map(
+          (entry) => `
+            <a class="search-result" href="${entry.url}">
+              <span class="search-result__thumb search-result__thumb--empty" aria-hidden="true">${
+                glyphs[entry.type] ?? '❦'
+              }</span>
+              <span>
+                <span class="search-result__type">${labels[entry.type] ?? entry.type}${
+                  entry.anio ? ` · ${entry.anio}` : ''
+                }</span>
+                <span class="search-result__title">${highlight(entry.titulo, input.value.trim())}</span>
+                <span class="search-result__excerpt">${
+                  entry.subtitulo ? highlight(entry.subtitulo, input.value.trim()) : ''
+                }</span>
+              </span>
+            </a>`,
+        )
+        .join('');
+
+      if (!filtered.length) {
+        results.innerHTML = `<p style="padding:1.4rem;color:var(--ink-muted)">No hay resultados. Prueba con otro título, maestro o año.</p>`;
+      }
+    }
+
+    function setType(next: string) {
+      type = next;
+      facets.forEach((button) => {
+        const active = button.dataset.type === next;
+        button.classList.toggle('is-active', active);
+        button.setAttribute('aria-pressed', String(active));
+      });
+      const url = new URL(location.href);
+      if (next === 'all') url.searchParams.delete('tipo');
+      else url.searchParams.set('tipo', next);
+      if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+      history.replaceState({}, '', url);
+      render();
+    }
+
+    facets.forEach((button) => button.addEventListener('click', () => setType(button.dataset.type ?? 'all')));
+
+    let timer: number | undefined;
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const url = new URL(location.href);
+        if (input.value.trim()) url.searchParams.set('q', input.value.trim());
+        else url.searchParams.delete('q');
+        if (type !== 'all') url.searchParams.set('tipo', type);
+        history.replaceState({}, '', url);
+        render();
+      }, 120);
+    });
+
+    const params = new URLSearchParams(location.search);
+    input.value = params.get('q') ?? '';
+    type = params.get('tipo') ?? 'all';
+    facets.forEach((button) => {
+      const active = button.dataset.type === type;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    });
+
+    fetch(indexUrl)
+      .then((response) => response.json())
+      .then((data: Entry[]) => {
+        entries = data;
+        render();
+      })
+      .catch(() => {
+        status.textContent = 'No se pudo cargar el índice de búsqueda.';
+      });
+  }
+</script>

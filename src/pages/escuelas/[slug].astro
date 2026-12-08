@@ -1,0 +1,77 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import BookCard from '@/components/BookCard.astro';
+import MasterCard from '@/components/MasterCard.astro';
+import { getEscuelas, getLibros, getMaestros, type EscuelaEntry } from '@/lib/content';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const escuelasData = await getEscuelas();
+  return escuelasData.map((escuela) => ({ params: { slug: escuela.id }, props: { escuela } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  escuela: EscuelaEntry;
+}
+const { escuela } = Astro.props;
+const d = escuela.data;
+const { Content } = await render(escuela);
+
+const [libros, maestros] = await Promise.all([getLibros(), getMaestros()]);
+const librosEscuela = libros.filter((libro) => libro.data.escuela === escuela.id);
+const maestrosEscuela = maestros.filter((maestro) => maestro.data.escuela === escuela.id);
+---
+
+<BaseLayout
+  title={`Escuela ${d.nombre}`}
+  description={`${d.epigrafe} ${d.descripcion}`}
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Escuelas', href: withBase('/escuelas/') }, { label: d.nombre }]} />
+
+    <header class="school-hero">
+      <p class="detail__eyebrow">{d.periodo}</p>
+      <h1 class="detail__title">Escuela {d.nombre}</h1>
+      <p class="detail__subtitle">{d.epigrafe}</p>
+      <p class="school-hero__lede">{d.descripcion}</p>
+    </header>
+
+    <div class="school-layout">
+      <aside class="school-aside">
+        <div class="side-index">
+          <p class="side-index__title">Ideas</p>
+          <ul>
+            {d.ideas.map((idea) => <li>{idea}</li>)}
+          </ul>
+        </div>
+      </aside>
+
+      <div>
+        <div class="prose">
+          <Content />
+        </div>
+
+        {librosEscuela.length > 0 && (
+          <div class="detail-section">
+            <h2 class="detail-section__title">Biblioteca de la escuela</h2>
+            <div class="book-grid">
+              {librosEscuela.map((libro) => <BookCard libro={libro} />)}
+            </div>
+          </div>
+        )}
+
+        {maestrosEscuela.length > 0 && (
+          <div class="detail-section">
+            <h2 class="detail-section__title">Maestros</h2>
+            <div class="master-grid">
+              {maestrosEscuela.map((maestro) => <MasterCard maestro={maestro} />)}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

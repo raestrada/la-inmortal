@@ -1,0 +1,17 @@
+---
+import { urlRuta, type Ruta } from '@/lib/content';
+
+interface Props {
+  ruta: Ruta;
+}
+const { ruta } = Astro.props;
+const d = ruta.data;
+---
+
+<a class="route-card" href={urlRuta(ruta)} data-item data-titulo={d.titulo}>
+  <span class="route-card__count">{d.pasos.length} pasos</span>
+  <h3 class="route-card__title">{d.titulo}</h3>
+  <p class="route-card__desc">{d.descripcion}</p>
+  {d.epigrafe && <p class="route-card__epi">{d.epigrafe}</p>}
+  <span class="route-card__more">Seguir la ruta <span aria-hidden="true">→</span></span>
+</a>

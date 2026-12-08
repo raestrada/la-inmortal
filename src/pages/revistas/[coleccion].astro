@@ -1,0 +1,83 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Cover from '@/components/Cover.astro';
+import IssueCard from '@/components/IssueCard.astro';
+import { getNumeros, getRevistas, urlNumero, type Revista } from '@/lib/content';
+import { idiomaLabel } from '@/lib/taxonomy';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const revistas = await getRevistas();
+  return revistas.map((revista) => ({ params: { coleccion: revista.id }, props: { revista } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  revista: Revista;
+}
+const { revista } = Astro.props;
+const d = revista.data;
+const { Content } = await render(revista);
+
+const numeros = (await getNumeros())
+  .filter((numero) => numero.data.coleccion === revista.id)
+  .sort((a, b) => b.data.anio - a.data.anio);
+const latest = numeros[0];
+const total = numeros.length;
+---
+
+<BaseLayout
+  title={`${d.titulo} (${d.desde}${d.hasta ? `–${d.hasta}` : ''})`}
+  description={d.descripcion}
+>
+  <div class="page shell">
+    <Breadcrumbs
+      items={[
+        { label: 'Hemeroteca', href: withBase('/revistas/') },
+        { label: d.titulo },
+      ]}
+    />
+
+    <header class="magazine-hero">
+      <div class="magazine-hero__cover">
+        <Cover titulo={d.titulo} autor={d.pais} anio={d.desde} tipo="numero" wide eager />
+      </div>
+      <div class="magazine-hero__body">
+        <p class="detail__eyebrow">
+          {d.pais} · {d.desde}{d.hasta ? `–${d.hasta}` : '–hoy'} · {idiomaLabel(d.idioma)}
+        </p>
+        <h1 class="detail__title">{d.titulo}</h1>
+        {d.tituloOriginal && d.tituloOriginal !== d.titulo && (
+          <p class="detail__subtitle">{d.tituloOriginal}</p>
+        )}
+        <p class="magazine-hero__desc">{d.descripcion}</p>
+        <table class="meta-table magazine-hero__meta">
+          <tbody>
+            {d.editor && <tr><th>Editor</th><td>{d.editor}</td></tr>}
+            {d.periodicidad && <tr><th>Periodicidad</th><td>{d.periodicidad}</td></tr>}
+            <tr><th>Números</th><td>{total} digitalizados</td></tr>
+            <tr><th>Fuente</th><td><a href={d.fuente.url} target="_blank" rel="noopener">{d.fuente.nombre}</a></td></tr>
+          </tbody>
+        </table>
+        {latest && (
+          <a class="btn btn--small" href={urlNumero(latest)}>
+            Abrir el último número <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </header>
+
+    <div class="prose magazine-note">
+      <Content />
+    </div>
+
+    <div class="detail-section">
+      <h2 class="detail-section__title">Números disponibles</h2>
+      <div class="issue-grid">
+        {numeros.map((numero) => <IssueCard numero={numero} revista={revista} />)}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

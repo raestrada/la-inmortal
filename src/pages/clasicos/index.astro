@@ -1,0 +1,50 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import GameRow from '@/components/GameRow.astro';
+import { getPartidas, urlPartida } from '@/lib/content';
+
+const partidas = await getPartidas();
+const featured = partidas[0];
+---
+
+<BaseLayout
+  title="Clásicos"
+  description="Partidas inmortales con tablero interactivo y comentario: Anderssen, Morphy, Réti y las obras maestras del ajedrez romántico."
+>
+  <div class="page shell">
+    <Breadcrumbs items={[{ label: 'Clásicos' }]} />
+    <SectionHead
+      eyebrow="Archivo · partidas"
+      title="Partidas que siguen jugándose solas"
+      lede="Se estudian como se lee poesía: despacio, en voz alta, varias veces."
+    />
+
+    {featured && (
+      <a class="classic-feature" href={urlPartida(featured)}>
+        <div class="classic-feature__year">{featured.data.anio}</div>
+        <div>
+          <p class="classic-feature__eyebrow">Partida destacada</p>
+          <h2 class="classic-feature__title">{featured.data.titulo}</h2>
+          <p class="classic-feature__meta">{featured.data.blanca} – {featured.data.negra} · {featured.data.lugar}</p>
+          <p class="classic-feature__desc">{featured.data.descripcion}</p>
+        </div>
+        <span class="classic-feature__arrow" aria-hidden="true">→</span>
+      </a>
+    )}
+
+    <div class="game-list mt-l">
+      {partidas.map((partida) => <GameRow partida={partida} />)}
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <div class="biblioteca-note">
+      <p>
+        Las partidas se pueden reproducir con el tablero, jugada por jugada, y descargar en
+        formato PGN. Los comentarios son una guía de lectura, no una variante de motor.
+      </p>
+    </div>
+  </div>
+</BaseLayout>

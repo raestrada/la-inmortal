@@ -1,0 +1,311 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SectionHead from '@/components/SectionHead.astro';
+import Cover from '@/components/Cover.astro';
+import BookCard from '@/components/BookCard.astro';
+import IssueCard from '@/components/IssueCard.astro';
+import GameRow from '@/components/GameRow.astro';
+import EssayCard from '@/components/EssayCard.astro';
+import RouteCard from '@/components/RouteCard.astro';
+import { withBase } from '@/lib/url';
+import {
+  getEnsayos,
+  getLibros,
+  getMaestros,
+  getNumeros,
+  getPartidas,
+  getRevistas,
+  getRutas,
+  urlNumero,
+} from '@/lib/content';
+import { escuelas } from '@/lib/taxonomy';
+import { citas } from '@/data/citas';
+
+const [libros, revistas, numeros, maestros, partidas, rutas, ensayos] =
+  await Promise.all([
+    getLibros(),
+    getRevistas(),
+    getNumeros(),
+    getMaestros(),
+    getPartidas(),
+    getRutas(),
+    getEnsayos(),
+  ]);
+
+const destacados = libros.filter((libro) => libro.data.destacado).slice(0, 6);
+const revistaMap = new Map(revistas.map((revista) => [revista.id, revista]));
+const featuredIssue =
+  numeros.find((numero) => numero.id === 'palamde-1836') ?? numeros[0];
+const featuredRevista = revistaMap.get(featuredIssue.data.coleccion);
+
+const picks = ['strategie-1867', 'wsz-1904', 'revista-1889', 'bcm-1882']
+  .map((id) => numeros.find((numero) => numero.id === id))
+  .filter((numero): numero is NonNullable<typeof numero> => Boolean(numero));
+
+const partidasHome = partidas.slice(0, 3);
+const rutasHome = rutas.slice(0, 3);
+const ensayosHome = ensayos.slice(0, 3);
+const cita = citas.find((item) => item.texto.startsWith('Cada partida')) ?? citas[0];
+
+const totalNumeros = numeros.length;
+const totalLibros = libros.length;
+const totalMaestros = maestros.length;
+const totalPartidas = partidas.length;
+---
+
+<BaseLayout>
+  <section class="hero">
+    <div class="hero__board" aria-hidden="true"></div>
+    <div class="shell hero__inner">
+      <div class="hero__text">
+        <p class="hero__eyebrow">Archivo abierto · Edición primera</p>
+        <h1>El ajedrez<br />como <em>arte</em><br />de vivir.</h1>
+        <p class="hero__lede">
+          Una biblioteca para los que juegan con amor: libros que enseñan a mirar, revistas que
+          huelen a otro siglo, partidas que se recuerdan como poemas. El motor calcula; nosotros
+          leemos.
+        </p>
+        <div class="hero__actions">
+          <a class="btn" href={withBase('/biblioteca/')}>
+            Entrar a la biblioteca <span class="btn__arrow" aria-hidden="true">→</span>
+          </a>
+          <a class="btn btn--ghost" href={withBase('/revistas/')}>Hojear la hemeroteca</a>
+        </div>
+        <p class="hero__note">Sin cuentas. Sin base de datos. Sin prisa.</p>
+      </div>
+
+      <div class="hero__art">
+        <div class="hero__ring" aria-hidden="true"></div>
+        <figure class="hero__painting">
+          <img
+            src={withBase('/art/hero-eakins-960.webp')}
+            srcset={`${withBase('/art/hero-eakins-960.webp')} 960w, ${withBase('/art/hero-eakins.webp')} 1600w`}
+            sizes="(max-width: 900px) 88vw, 408px"
+            alt="Tres hombres juegan al ajedrez en una sala victoriana, pintura de Thomas Eakins"
+            width="1600"
+            height="1175"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <figcaption>
+            Thomas Eakins, <em>The Chess Players</em>, 1876 · Met · CC0
+          </figcaption>
+        </figure>
+
+        <a class="hero__issue" href={urlNumero(featuredIssue)} aria-label={`Ver ${featuredRevista?.data.titulo}, ${featuredIssue.data.anio}`}>
+          <span class="hero__issue-label">Número del mes</span>
+          <Cover
+            titulo={featuredRevista?.data.titulo ?? 'Le Palamède'}
+            autor={featuredIssue.data.numero ?? 'Tomo I'}
+            anio={featuredIssue.data.anio}
+            tipo="numero"
+            wide
+            eager
+          />
+        </a>
+
+        <div class="hero__seal" aria-hidden="true">
+          <span>Edición<strong>MMXXVI</strong>primera</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="shell">
+      <div class="manifesto">
+        <div class="manifesto__text">
+          <p class="manifesto__kicker">Manifiesto</p>
+          <p class="manifesto__quote">El motor calcula. Nosotros <em>leemos</em>.</p>
+          <p class="manifesto__lede">
+            La Inmortal es una biblioteca para quienes entienden el ajedrez como una forma de
+            arte: un lugar donde los libros, las revistas y las partidas se leen con la misma
+            atención que se le presta a un poema.
+          </p>
+        </div>
+        <ol class="principles" role="list">
+          <li>
+            <span class="principles__num">01</span>
+            <span class="principles__title">La herramienta no es el fin</span>
+            <span class="principles__text">El motor verifica; el jugador comprende.</span>
+          </li>
+          <li>
+            <span class="principles__num">02</span>
+            <span class="principles__title">Jugar bonito es pensar mejor</span>
+            <span class="principles__text">La belleza no es un adorno: es una hipótesis.</span>
+          </li>
+          <li>
+            <span class="principles__num">03</span>
+            <span class="principles__title">Leer es entrenar la mirada</span>
+            <span class="principles__text">Cada libro es una conversación que continúa.</span>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <SectionHead
+        num="I"
+        eyebrow="Hemeroteca"
+        title="La hemeroteca, ese placer antiguo"
+        lede="Le Palamède, La Stratégie, Deutsche Schachzeitung. Papel que discute, se equivoca, celebra y enseña. La forma más romántica de aprender ajedrez."
+        href={withBase('/revistas/')}
+        linkLabel="Ver la hemeroteca"
+      />
+
+      <div class="feature-split">
+        <article class="feature-issue">
+          <a href={urlNumero(featuredIssue)} class="feature-issue__cover">
+            <Cover
+              titulo={featuredRevista?.data.titulo ?? 'Le Palamède'}
+              autor={featuredIssue.data.numero ?? 'Tomo I'}
+              anio={featuredIssue.data.anio}
+              tipo="numero"
+              wide
+            />
+          </a>
+          <div class="feature-issue__body">
+            <p class="eyebrow"><span class="eyebrow__num">Número del mes</span></p>
+            <h3>{featuredRevista?.data.titulo} · {featuredIssue.data.anio}</h3>
+            <p>{featuredIssue.data.notaEditorial}</p>
+            <p class="feature-issue__meta">
+              {featuredIssue.data.pais} · {revistaMap.get(featuredIssue.data.coleccion)?.data.editor}
+            </p>
+            <a class="btn btn--ghost btn--small" href={urlNumero(featuredIssue)}>
+              Hojear este número <span class="btn__arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+
+        <div class="issue-grid">
+          {picks.map((numero) => (
+            <IssueCard numero={numero} revista={revistaMap.get(numero.data.coleccion)} />
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="shell">
+      <SectionHead
+        num="II"
+        eyebrow="Biblioteca"
+        title="Una biblioteca por escuelas"
+        lede="No ordenamos por popularidad, sino por conversaciones: los románticos, los clásicos, los hipermodernos, los universalistas."
+        href={withBase('/biblioteca/')}
+        linkLabel="Explorar la biblioteca"
+      />
+
+      <div class="school-strip" role="list">
+        {Object.entries(escuelas).map(([key, escuela]) => (
+          <a class="school-chip" href={withBase(`/biblioteca/?escuela=${key}`)} role="listitem">
+            <span class="school-chip__dot" style={`background:${escuela.accent}`} aria-hidden="true"></span>
+            <span>{escuela.label}</span>
+            <span class="school-chip__count">
+              {libros.filter((libro) => libro.data.escuela === key).length}
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="book-grid">
+        {destacados.map((libro, index) => (
+          <BookCard libro={libro} eager={index < 3} />
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <SectionHead
+        num="III"
+        eyebrow="Clásicos"
+        title="Partidas que siguen jugándose solas"
+        lede="La Inmortal, La Siempreviva, la Ópera. Sacrificios que no se calculan: se entienden."
+        href={withBase('/clasicos/')}
+        linkLabel="Ver las partidas"
+      />
+      <div class="game-list">
+        {partidasHome.map((partida) => <GameRow partida={partida} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--deep">
+    <div class="shell">
+      <SectionHead
+        num="IV"
+        eyebrow="Rutas"
+        title="Rutas para perderse"
+        lede="Itinerarios curados para leer, mirar y jugar en un orden que tiene sentido."
+        href={withBase('/rutas/')}
+        linkLabel="Todas las rutas"
+      />
+      <div class="route-grid">
+        {rutasHome.map((ruta) => <RouteCard ruta={ruta} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="shell">
+      <SectionHead
+        num="V"
+        eyebrow="Cuaderno"
+        title="Ensayos"
+        lede="Notas sobre belleza, riesgo, tiempo y otras cosas que el motor no mide."
+        href={withBase('/ensayos/')}
+        linkLabel="Leer los ensayos"
+      />
+      <div class="essay-grid">
+        {ensayosHome.map((ensayo) => <EssayCard ensayo={ensayo} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="shell">
+      <div class="quote quote--display">
+        <p class="quote__text">{cita.texto}</p>
+        <p class="quote__source">{cita.autor} · {cita.ref}</p>
+      </div>
+      <p class="mt-m">
+        <a class="section-link" href={withBase('/citas/')}>
+          Más citas del gabinete <span aria-hidden="true">→</span>
+        </a>
+      </p>
+    </div>
+  </section>
+
+  <section class="section section--tight">
+    <div class="shell">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat__num">{totalLibros}</div>
+          <div class="stat__label">libros</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num">{totalNumeros}</div>
+          <div class="stat__label">números de revista</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num">{totalMaestros}</div>
+          <div class="stat__label">maestros</div>
+        </div>
+        <div class="stat">
+          <div class="stat__num">{totalPartidas}</div>
+          <div class="stat__label">partidas comentadas</div>
+        </div>
+      </div>
+      <p class="colofon">
+        Todo el material es de dominio público o enlaza a su fuente legítima. Este sitio no tiene
+        base de datos: se compone cada vez que se publica.
+        <a href={withBase('/fuentes/')}>Cómo trabajamos</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

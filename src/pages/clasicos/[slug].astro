@@ -1,0 +1,108 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import ChessViewer from '@/components/ChessViewer.astro';
+import BookCard from '@/components/BookCard.astro';
+import { getLibros, getMaestros, getPartidas, urlMaestro, type Partida } from '@/lib/content';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const partidas = await getPartidas();
+  return partidas.map((partida) => ({ params: { slug: partida.id }, props: { partida } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  partida: Partida;
+}
+const { partida } = Astro.props;
+const d = partida.data;
+const { Content } = await render(partida);
+
+const [libros, maestros] = await Promise.all([getLibros(), getMaestros()]);
+const librosRelacionados = libros.filter((libro) => d.libros.includes(libro.id));
+const maestrosRelacionados = maestros.filter((maestro) => d.maestros.includes(maestro.id));
+const pgnUrl = `data:application/x-chess-pgn;charset=utf-8,${encodeURIComponent(d.pgn)}`;
+---
+
+<BaseLayout
+  title={`${d.titulo} — ${d.blanca} vs. ${d.negra}`}
+  description={`${d.descripcion} Partida de ${d.anio} en ${d.lugar}, con tablero interactivo y comentario.`}
+  type="article"
+>
+  <div class="page shell">
+    <Breadcrumbs
+      items={[
+        { label: 'Clásicos', href: withBase('/clasicos/') },
+        { label: d.titulo },
+      ]}
+    />
+
+    <header class="game-hero">
+      <p class="detail__eyebrow">{d.anio} · {d.lugar} · {d.eco ?? ''}</p>
+      <h1 class="detail__title">{d.titulo}</h1>
+      {d.subtitulo && <p class="detail__subtitle">{d.subtitulo}</p>}
+      <p class="detail__byline">
+        {d.blanca} – {d.negra} <span>· {d.resultado} · {d.evento}</span>
+      </p>
+    </header>
+
+    <div class="game-layout">
+      <div>
+        <ChessViewer pgn={d.pgn} titulo={d.titulo} id={`board-${partida.id}`} />
+        <div class="game-actions">
+          <a class="btn btn--ghost btn--small" href={pgnUrl} download={`${partida.id}.pgn`}>
+            Descargar PGN
+          </a>
+          <span class="game-actions__note">Usa las flechas del teclado para recorrer la partida.</span>
+        </div>
+      </div>
+
+      <aside class="game-aside">
+        <div class="game-moment">
+          <p class="game-moment__label">Momento clave</p>
+          <p class="game-moment__text">{d.momentoClave}</p>
+        </div>
+
+        <div class="side-index">
+          <p class="side-index__title">Ficha</p>
+          <table class="meta-table">
+            <tbody>
+              <tr><th>Blancas</th><td>{d.blanca}</td></tr>
+              <tr><th>Negras</th><td>{d.negra}</td></tr>
+              <tr><th>Año</th><td>{d.anio}</td></tr>
+              <tr><th>Lugar</th><td>{d.lugar}</td></tr>
+              <tr><th>Resultado</th><td>{d.resultado}</td></tr>
+              {d.eco && <tr><th>ECO</th><td>{d.eco}</td></tr>}
+            </tbody>
+          </table>
+        </div>
+
+        {maestrosRelacionados.length > 0 && (
+          <div class="side-index">
+            <p class="side-index__title">Maestros</p>
+            <ul>
+              {maestrosRelacionados.map((maestro) => (
+                <li><a href={urlMaestro(maestro)}>{maestro.data.nombre}</a></li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </aside>
+    </div>
+
+    <div class="prose game-commentary">
+      <Content />
+    </div>
+
+    {librosRelacionados.length > 0 && (
+      <div class="detail-section">
+        <h2 class="detail-section__title">Para seguir leyendo</h2>
+        <div class="book-grid">
+          {librosRelacionados.map((libro) => <BookCard libro={libro} />)}
+        </div>
+      </div>
+    )}
+  </div>
+</BaseLayout>

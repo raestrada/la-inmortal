@@ -1,0 +1,58 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import EssayCard from '@/components/EssayCard.astro';
+import { fechaLarga, getEnsayos, type Ensayo } from '@/lib/content';
+import { withBase } from '@/lib/url';
+
+export const getStaticPaths = (async () => {
+  const ensayos = await getEnsayos();
+  return ensayos.map((ensayo) => ({ params: { slug: ensayo.id }, props: { ensayo } }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  ensayo: Ensayo;
+}
+const { ensayo } = Astro.props;
+const d = ensayo.data;
+const { Content } = await render(ensayo);
+const otros = (await getEnsayos()).filter((otro) => otro.id !== ensayo.id).slice(0, 3);
+---
+
+<BaseLayout
+  title={d.titulo}
+  description={d.descripcion}
+  type="article"
+>
+  <article class="page shell">
+    <Breadcrumbs
+      items={[
+        { label: 'Ensayos', href: withBase('/ensayos/') },
+        { label: d.titulo },
+      ]}
+    />
+
+    <header class="essay-hero">
+      <p class="detail__eyebrow">{d.tema} · {fechaLarga(d.fecha)}</p>
+      <h1 class="detail__title">{d.titulo}</h1>
+      {d.subtitulo && <p class="detail__subtitle">{d.subtitulo}</p>}
+      <p class="essay-hero__desc">{d.descripcion}</p>
+      <p class="essay-hero__meta">Por La Inmortal · {d.lectura ?? 5} min de lectura</p>
+    </header>
+
+    <div class="prose essay-body">
+      <Content />
+    </div>
+
+    <div class="fleuron" aria-hidden="true">❦</div>
+
+    <div class="detail-section">
+      <h2 class="detail-section__title">Seguir leyendo</h2>
+      <div class="essay-grid">
+        {otros.map((otro) => <EssayCard ensayo={otro} />)}
+      </div>
+    </div>
+  </article>
+</BaseLayout>
