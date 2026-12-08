@@ -92,7 +92,7 @@ const totalPartidas = partidas.length;
           </figcaption>
         </figure>
 
-        <a class="hero__issue" href={urlNumero(featuredIssue)} aria-label={`Ver ${featuredRevista?.data.titulo}, ${featuredIssue.data.anio}`}>
+        <a class="hero__issue" href={urlNumero(featuredIssue)}>
           <span class="hero__issue-label">Número del mes</span>
           <Cover
             titulo={featuredRevista?.data.titulo ?? 'Le Palamède'}

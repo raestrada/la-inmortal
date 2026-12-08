@@ -74,8 +74,8 @@
     /* Tinta */
     --ink: #17130f;
     --ink-soft: #3f382f;
-    --ink-muted: #6f6558;
-    --ink-faint: #9b9081;
+    --ink-muted: #5f574b;
+    --ink-faint: #6c6254;
 
     /* Acentos */
     --oxblood: #6b1f2a;
@@ -83,6 +83,7 @@
     --oxblood-soft: #8a3541;
     --brass: #a3773a;
     --brass-soft: #c7a468;
+    --brass-text: #7f5a27;
     --green: #1f3a2e;
     --green-soft: #2f5343;
 
@@ -138,13 +139,14 @@
     --paper-shade: #23251b;
     --ink: #f0e8d8;
     --ink-soft: #d2c7b4;
-    --ink-muted: #a89d89;
-    --ink-faint: #7e7463;
-    --oxblood: #c1656f;
-    --oxblood-deep: #a34b56;
-    --oxblood-soft: #d88a92;
+    --ink-muted: #b8ac97;
+    --ink-faint: #9a8f7c;
+    --oxblood: #d9808a;
+    --oxblood-deep: #c96b76;
+    --oxblood-soft: #e49aa2;
     --brass: #d0a763;
     --brass-soft: #e4c58f;
+    --brass-text: #d8b273;
     --green: #9fc4ae;
     --green-soft: #b9d8c6;
     --rule: #33352a;
@@ -1993,7 +1995,7 @@
     font-size: 0.58rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--brass);
+    color: var(--brass-text);
     margin-bottom: 0.7rem;
   }
   .gems ul {
@@ -2051,7 +2053,7 @@
   .school-card__period {
     font-family: var(--font-mono);
     font-size: 0.6rem;
-    color: var(--brass);
+    color: var(--brass-text);
   }
   .school-card__name {
     font-family: var(--font-display);
@@ -2428,7 +2430,7 @@
     font-size: 0.58rem;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: var(--brass);
+    color: var(--brass-text);
   }
   .route-card__title {
     font-family: var(--font-display);
@@ -2692,7 +2694,7 @@
     font-size: 0.54rem;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--brass);
+    color: var(--brass-text);
   }
   .classic-feature__title {
     font-family: var(--font-display);

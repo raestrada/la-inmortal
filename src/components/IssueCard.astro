@@ -21,7 +21,7 @@ const titulo = revista?.data.titulo ?? d.coleccion;
   data-idioma={d.idioma}
   data-titulo={`${titulo} ${d.anio}`}
 >
-  <a href={urlNumero(numero)} aria-label={`Ver ${titulo}, ${d.anio}`}>
+  <a href={urlNumero(numero)}>
     <Cover
       titulo={titulo}
       autor={d.numero ?? String(d.anio)}

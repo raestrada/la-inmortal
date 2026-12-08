@@ -22,9 +22,8 @@ def write(slug, fm, body):
     with open(os.path.join(OUT, f"{slug}.mdx"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
-def openlibrary(q):
-    from urllib.parse import quote_plus
-    return {"nombre": "Open Library", "url": f"https://openlibrary.org/search?q={quote_plus(q)}"}
+def openlibrary(work):
+    return {"nombre": "Open Library", "url": f"https://openlibrary.org/works/{work}", "id": work}
 
 BOOKS = [
     dict(
@@ -43,8 +42,8 @@ BOOKS = [
             nivel="estudio",
             maestros=[],
             licencia="solo-referencia",
-            fuente=openlibrary("Think Like a Grandmaster Kotov"),
-            enlaces={"leer": "https://openlibrary.org/search?q=Think+Like+a+Grandmaster+Kotov"},
+            fuente=openlibrary("OL12834590W"),
+            enlaces={"leer": "https://openlibrary.org/works/OL12834590W"},
             orden=50,
         ),
         body="""
@@ -71,8 +70,8 @@ Esta ficha es una referencia: no alojamos la obra. Si te interesa el entrenamien
             nivel="estudio",
             maestros=[],
             licencia="solo-referencia",
-            fuente=openlibrary("Zurich International Chess Tournament 1953 Bronstein"),
-            enlaces={"leer": "https://openlibrary.org/search?q=Zurich+International+Chess+Tournament+1953+Bronstein"},
+            fuente=openlibrary("OL27997817W"),
+            enlaces={"leer": "https://openlibrary.org/works/OL27997817W"},
             orden=51,
         ),
         body="""
@@ -98,8 +97,8 @@ No alojamos esta edición. La ficha queda como referencia para quien quiera leer
             nivel="estudio",
             maestros=[],
             licencia="solo-referencia",
-            fuente=openlibrary("My Great Predecessors Kasparov"),
-            enlaces={"leer": "https://openlibrary.org/search?q=My+Great+Predecessors+Kasparov"},
+            fuente=openlibrary("OL3006223W"),
+            enlaces={"leer": "https://openlibrary.org/works/OL3006223W"},
             orden=70,
         ),
         body="""
@@ -125,8 +124,8 @@ No alojamos la obra. Recomendamos esta ficha como puerta de entrada a la histori
             nivel="aficionado",
             maestros=[],
             licencia="solo-referencia",
-            fuente=openlibrary("How to Reassess Your Chess Silman"),
-            enlaces={"leer": "https://openlibrary.org/search?q=How+to+Reassess+Your+Chess+Silman"},
+            fuente=openlibrary("OL1806212W"),
+            enlaces={"leer": "https://openlibrary.org/works/OL1806212W"},
             orden=71,
         ),
         body="""

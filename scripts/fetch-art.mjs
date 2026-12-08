@@ -194,16 +194,17 @@ try {
   report.art.push({ name: 'og-la-inmortal', status: 'failed', error: String(error.message ?? error) });
 }
 
-// cm-chessboard assets
+// cm-chessboard standard pieces
 try {
+  const dest = path.join(root, 'public', 'chessboard', 'pieces');
+  await mkdir(dest, { recursive: true });
   await cp(
-    path.join(root, 'node_modules', 'cm-chessboard', 'assets'),
-    path.join(root, 'public', 'chessboard'),
-    { recursive: true },
+    path.join(root, 'node_modules', 'cm-chessboard', 'assets', 'pieces', 'standard.svg'),
+    path.join(dest, 'standard.svg'),
   );
-  report.art.push({ name: 'chessboard-assets', status: 'ok' });
+  report.art.push({ name: 'chessboard-standard-pieces', status: 'ok' });
 } catch (error) {
-  report.art.push({ name: 'chessboard-assets', status: 'failed', error: String(error.message ?? error) });
+  report.art.push({ name: 'chessboard-standard-pieces', status: 'failed', error: String(error.message ?? error) });
 }
 
 await writeFile(path.join(root, 'scripts', 'art-report.json'), JSON.stringify(report, null, 2));
